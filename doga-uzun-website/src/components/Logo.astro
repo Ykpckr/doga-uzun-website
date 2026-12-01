@@ -1,12 +1,12 @@
 ---
-import Monogram from './Monogram.astro';
-import { site } from '../config/site';
 import { path, type Lang } from '../i18n/ui';
+import { site } from '../config/site';
 interface Props { lang: Lang; inverse?: boolean }
 const { lang, inverse = false } = Astro.props;
 ---
 <a class:list={['logo', { inverse }]} href={path('home', lang)} aria-label={`${site.title}, ${lang === 'tr' ? 'ana sayfa' : 'home'}`}>
-  <Monogram size={34} class="mark" />
+  <!-- Brand mark: DU with leaves over a salad bowl (public/logo-mark.png), tinted via CSS mask. -->
+  <span class="mark" aria-hidden="true"></span>
   <span class="words">
     <span class="name">Doğa Uzun</span>
     <span class="role">{lang === 'tr' ? 'Diyetisyen' : 'Dietitian'}</span>
@@ -17,16 +17,27 @@ const { lang, inverse = false } = Astro.props;
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.75rem;
     min-height: 2.75rem;
     text-decoration: none;
     line-height: 1;
   }
-  .logo :global(.mark) { flex: none; color: var(--zeytin); }
-  .inverse :global(.mark) { color: var(--fistik); }
-  .words { display: flex; flex-direction: column; padding-left: 0.7rem; border-left: 1px solid var(--line); }
+  .mark {
+    flex: none;
+    width: 2.76rem;
+    height: 3rem;
+    background-color: var(--zeytin);
+    -webkit-mask: url('/logo-mark.png') center / contain no-repeat;
+    mask: url('/logo-mark.png') center / contain no-repeat;
+  }
+  .inverse .mark { background-color: var(--fistik); }
+  .words { display: flex; flex-direction: column; padding-left: 0.75rem; border-left: 1px solid var(--line); }
   .inverse .words { border-left-color: #4a584e; }
   .name { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.01em; }
   .role { margin-top: 0.3rem; font-size: 0.78rem; font-weight: 500; color: var(--yaprak); letter-spacing: 0.04em; }
   .inverse .role { color: var(--fistik); }
+  @media (max-width: 380px) {
+    .mark { width: 2.3rem; height: 2.5rem; }
+    .name { font-size: 1.15rem; }
+  }
 </style>

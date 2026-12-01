@@ -46,25 +46,27 @@ The contact page then shows a "pick a time" calendar. It loads only when the vis
 
 ### Contact form
 
-Appointment requests are emailed straight to **dytdogauzun@gmail.com** through
-[FormSubmit](https://formsubmit.co) (free, no account, unlimited submissions). Set in `formEndpoint` in `src/config/site.ts`.
+Appointment requests go through **Netlify Forms**, built into the hosting (`formEndpoint: 'netlify'`
+in `src/config/site.ts`). The page contains a hidden form named `on-gorusme` that Netlify detects at
+deploy time; the visible form sends its fields to Netlify in the background.
+(FormSubmit was tried first and dropped: it timed out and returned server errors.)
 
-**One-time activation:** the first request ever sent makes FormSubmit email Doğa an
-**"Activate Form"** link. She clicks it once, and from then on every request arrives in her inbox.
-Requests sent before activation aren't lost; FormSubmit holds them and delivers them on activation.
-Best done right after launch: send one test request from the live site and have her click the link.
+**One-time setup in the Netlify dashboard:**
+1. **Forms → Enable form detection**, then redeploy (push any commit, or Deploys → Retry).
+   The form "on-gorusme" then appears under Forms.
+2. **Forms → Submission notifications → Add notification → Email notification**:
+   form `on-gorusme`, address **dytdogauzun@gmail.com**. An address outside the Netlify team
+   may need to confirm once via an email Netlify sends.
+3. Send a test request from the live İletişim page and check the inbox (and the Spam folder).
 
-**What she receives:** subject "Ön görüşme talebi: [client name]", laid out as a table with Turkish labels:
-name, age, phone, email, goal, clinic/online, note, KVKK consent with timestamp, site language.
-Pressing **Reply** answers the client directly.
+**What she receives:** subject "Ön görüşme talebi: [client name]" with the fields Ad soyad, email,
+Yaş, Telefon, Danışmanlık hedefi, Görüşme tercihi, Not, KVKK onayı (with timestamp), Site dili.
+Pressing **Reply** answers the client (the field is named `email` for that reason). Every request is
+also stored under **Forms → on-gorusme** in Netlify; delete them there once handled (the KVKK notice says so).
 
-**Optional, after activation:** FormSubmit's confirmation email includes a random alias. Replace the email
-address in `formEndpoint` with it (`https://formsubmit.co/ajax/<alias>`) to keep her address out of
-the page source. Her address is already public on the site, so this is a nice-to-have.
-
-Spam: a hidden honeypot field filters most bots. If sending fails, visitors keep what they typed and see
-"try again" plus WhatsApp and email. FormSubmit keeps submissions for 30 days (noted in the KVKK page).
-To switch to Formspree instead, paste a `https://formspree.io/f/...` endpoint; the form supports both.
+Spam: Netlify's Akismet filter plus a hidden honeypot (`bot-field`). If sending fails, visitors keep what
+they typed and see "try again" plus Instagram and email. To use Formspree instead, paste a
+`https://formspree.io/f/...` endpoint into `formEndpoint`.
 
 ## Conversion features (from research on top practice sites)
 

@@ -122,7 +122,7 @@ const messages = {
         <form novalidate data-form>
           <!-- Spam trap: hidden from people, filled in only by bots (Formspree discards those). -->
           <div class="trap" aria-hidden="true">
-            <label>Website <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+            <label>Website <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
           </div>
           <div class="row two">
             <div class="field">
@@ -244,6 +244,24 @@ const messages = {
     </div>
   </section>
   <Prep lang={lang} compact />
+
+  <!--
+    Netlify Forms detection form: never shown or submitted directly. Netlify scans it at deploy time
+    to learn the "on-gorusme" form and its fields; the visible form above posts these names via JavaScript.
+  -->
+  <form name="on-gorusme" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+    <input type="hidden" name="subject" />
+    <input type="email" name="email" />
+    <input type="text" name="Ad soyad" />
+    <input type="text" name="Yaş" />
+    <input type="text" name="Telefon" />
+    <input type="text" name="Danışmanlık hedefi" />
+    <input type="text" name="Görüşme tercihi" />
+    <textarea name="Not"></textarea>
+    <input type="text" name="KVKK onayı" />
+    <input type="text" name="Site dili" />
+    <input type="text" name="bot-field" />
+  </form>
 </Base>
 
 <style>
@@ -502,45 +520,42 @@ const messages = {
       setBusy(true);
       // Email for Doğa: always Turkish labels; replies go straight to the client.
       const name = String(data.get('name') || '').trim();
-      const trap = String(data.get('_gotcha') || '');
+      const trap = String(data.get('bot-field') || '');
+      // Field names match the hidden "on-gorusme" detection form below; they become the labels in her email.
       const fields: Record<string, string> = {
-        _subject: `Ön görüşme talebi: ${name}`,
-        _replyto: String(data.get('email') || ''),
+        subject: `Ön görüşme talebi: ${name}`,
+        email: String(data.get('email') || ''), // named "email" so Reply goes to the client
         'Ad soyad': name,
         'Yaş': String(data.get('age') || '-'),
         'Telefon': String(data.get('phone') || ''),
-        'E-posta': String(data.get('email') || ''),
         'Danışmanlık hedefi': goalText,
         'Görüşme tercihi': whereText,
         'Not': String(data.get('message') || '-'),
         'KVKK onayı': `Evet (${new Date().toLocaleString('tr-TR')})`,
         'Site dili': document.documentElement.lang === 'en' ? 'İngilizce' : 'Türkçe',
+        'bot-field': trap,
       };
-      // FormSubmit takes JSON (spam trap: _honey); Formspree and others take FormData (spam trap: _gotcha).
-      const isFormSubmit = /(^|\.)formsubmit\.co$/.test(new URL(endpoint).hostname);
+      let url: string;
       let request: RequestInit;
-      if (isFormSubmit) {
+      if (endpoint === 'netlify') {
+        // Netlify Forms: URL-encoded POST to the site itself, identified by form-name.
+        url = '/';
         request = {
-          body: JSON.stringify({ ...fields, _honey: trap, _template: 'table', _captcha: 'false' }),
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: new URLSearchParams({ 'form-name': 'on-gorusme', ...fields }).toString(),
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         };
       } else {
+        // Other providers (e.g. Formspree): FormData with their reserved field names.
         const fd = new FormData();
-        Object.entries({ ...fields, _gotcha: trap }).forEach(([k, v]) => fd.set(k, v));
+        Object.entries({ ...fields, _subject: fields.subject, _replyto: fields.email, _gotcha: trap }).forEach(([k, v]) => fd.set(k, v));
+        url = endpoint;
         request = { body: fd, headers: { Accept: 'application/json' } };
       }
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      const timeout = window.setTimeout(() => controller.abort(), 20000);
       try {
-        const res = await fetch(endpoint, { method: 'POST', ...request, signal: controller.signal });
+        const res = await fetch(url, { method: 'POST', ...request, signal: controller.signal });
         if (!res.ok) throw new Error(String(res.status));
-        if (isFormSubmit) {
-          const json = await res.json().catch(() => ({}));
-          // Before Doğa activates the form, FormSubmit holds submissions and delivers them on activation,
-          // so a "needs activation" reply still counts as received.
-          const ok = json.success === true || json.success === 'true' || /activat/i.test(String(json.message || ''));
-          if (!ok) throw new Error(String(json.message || 'FormSubmit error'));
-        }
         form.reset();
         show('success');
       } catch {

@@ -86,9 +86,10 @@ If HTTPS won't activate after a day: make sure there's exactly one `A` record fo
 
 ## Part 4: right after launch (15 minutes)
 
-13. **Activate the contact form.** On the live site, go to **İletişim** and send a test request with your
-    own details. Doğa receives an **"Activate Form"** email from FormSubmit at dytdogauzun@gmail.com;
-    she clicks it once. Your test request then arrives in her inbox, and every request after it does too.
+13. **Set up the contact form (Netlify Forms).** In Netlify: **Forms → Enable form detection**, then
+    redeploy. Then **Forms → Submission notifications → Add notification → Email notification** for the
+    form `on-gorusme`, sent to dytdogauzun@gmail.com. Send a test request from the live İletişim page and
+    check her inbox (and Spam). Details: README, "Contact form".
 14. **Check on a phone:** the menu, the "Nereden başlamalıyım?" guide, WhatsApp buttons, the map, the
     BMI calculator, and the English version (EN in the header).
 15. **Test the share preview:** paste the site address into a WhatsApp chat to yourself. The card should

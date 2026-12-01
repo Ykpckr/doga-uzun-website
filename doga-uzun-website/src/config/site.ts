@@ -32,13 +32,13 @@ export const site = {
   },
 
   /**
-   * Contact form delivery via FormSubmit (no account needed). Requests are emailed to Doğa.
-   * The first submission sends her an "Activate Form" email; until she clicks it, FormSubmit holds
-   * submissions and delivers them on activation. After activating she can replace the address in this
-   * URL with the random alias FormSubmit emails her, so her address isn't in the page source.
+   * Contact form delivery.
+   * 'netlify' = Netlify Forms (built into the hosting): requests are stored in the Netlify dashboard
+   * under Forms and emailed to the addresses set in Forms > Submission notifications.
+   * Alternatively paste a Formspree endpoint ('https://formspree.io/f/...').
    * Leave empty to fall back to opening a pre-filled email in the visitor's mail app.
    */
-  formEndpoint: 'https://formsubmit.co/ajax/dytdogauzun@gmail.com',
+  formEndpoint: 'netlify',
 
   /**
    * Online booking: paste a Calendly or Cal.com scheduling link, e.g.
