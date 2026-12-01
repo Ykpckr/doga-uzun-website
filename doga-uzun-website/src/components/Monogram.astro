@@ -1,0 +1,29 @@
+---
+/**
+ * Doğa Uzun's "DU" monogram, redrawn as a vector from her Instagram branding:
+ * a high-contrast serif D with the U interlocking its bowl.
+ */
+interface Props { size?: number; class?: string; title?: string }
+const { size = 40, class: cls, title } = Astro.props;
+---
+<svg
+  class={cls}
+  width={size * 1.2}
+  height={size}
+  viewBox="0 0 120 100"
+  fill="currentColor"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+>
+  <!-- D: slab serifs, heavy stem, bowl thick at the waist and hairline at top and bottom -->
+  <path
+    fill-rule="evenodd"
+    d="M6 10h40c26 0 42 17 42 40S72 90 46 90H6v-4h9V14H6zM28 15v70h17c18 0 29-14 29-35S63 15 45 15z"
+  />
+  <!-- U: heavy left stem overlapping the D's bowl, hairline right stem with a spur -->
+  <path
+    d="M60 34h24v4h-6v28c0 11 5 18 13 18s12-6 12-15V38h-6v-4h17v4h-6v52h-4.5v-7c-3 5-8 8-14.5 8-14 0-22-8-22-24V38h-7z"
+  />
+</svg>

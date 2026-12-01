@@ -1,0 +1,69 @@
+---
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+import { recipeHref, mealLabel, type Recipe } from '../lib/content';
+import { useT } from '../i18n/ui';
+
+interface Props { recipe: Recipe; headingLevel?: 'h2' | 'h3' }
+const { recipe, headingLevel = 'h3' } = Astro.props;
+const d = recipe.data;
+const t = useT(d.lang);
+const H = headingLevel;
+const tones = ['fistik', 'ayva', 'yaprak'] as const;
+const tone = tones[(d.order - 1) % tones.length];
+---
+<article class:list={['card', `tone-${tone}`]} data-meal={d.meal}>
+  <a href={recipeHref(recipe)} class="link">
+    <div class="visual">
+      {d.image ? (
+        <img src={d.image} alt="" width="800" height="600" loading="lazy" decoding="async" />
+      ) : (
+        <Art name={d.art} class="card-art" strokeWidth={1.8} />
+      )}
+    </div>
+    <div class="body">
+      <p class="meal">{mealLabel[d.lang][d.meal]}</p>
+      <H class="title">{d.title}</H>
+      <p class="facts">
+        <span><Icon name="clock" size={18} />{d.minutes} {t('recipe.minutes')}</span>
+        <span>{d.kcal} {t('recipe.kcal')}</span>
+      </p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card { height: 100%; }
+  .link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    border-radius: var(--radius-l);
+    background: var(--kaymak);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: transform var(--dur-med) var(--ease-out), border-color var(--dur-med) ease;
+  }
+  .link:hover { border-color: var(--yaprak); }
+  .link:active { transform: scale(0.985); }
+  .visual {
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    background: var(--tone-bg);
+    color: var(--tone-fg);
+    overflow: hidden;
+  }
+  .tone-fistik { --tone-bg: var(--fistik); --tone-fg: var(--zeytin); }
+  .tone-ayva { --tone-bg: var(--ayva-soft); --tone-fg: var(--sumak-deep); }
+  .tone-yaprak { --tone-bg: var(--yaprak-soft); --tone-fg: var(--yaprak); }
+  .visual img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease-out); }
+  .visual :global(.card-art) { width: 46%; transition: transform 700ms var(--ease-out); }
+  .link:hover .visual img, .link:hover .visual :global(.card-art) { transform: scale(1.05) rotate(-2deg); }
+  .body { padding: var(--space-3); display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+  .meal { font-size: var(--step--1); font-weight: 600; color: var(--yaprak); }
+  .title { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.2; font-weight: 400; }
+  .facts { margin-top: auto; padding-top: var(--space-2); display: flex; gap: 1.25rem; font-size: var(--step--1); color: var(--zeytin-60); }
+  .facts span { display: inline-flex; align-items: center; gap: 0.35rem; font-variant-numeric: tabular-nums; }
+</style>

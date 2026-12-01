@@ -1,0 +1,100 @@
+---
+import Photo from '../Photo.astro';
+import { photos } from '../../data/photos';
+import Icon from '../Icon.astro';
+import { site, clinicAddress } from '../../config/site';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  tr: {
+    title: 'Ankara’daki kliniğim',
+    lead: 'Gün ışığı alan sakin bir oda, bir fincan çay ve acele etmeden konuştuğumuz bir saat. İlk görüşmede ölçümlerinizi Tanita vücut analiz cihazıyla alıyor, planınızı birlikte kuruyoruz.',
+    points: [
+      ['Vücut analizi', 'Kilonun ötesinde: yağ, kas ve su oranınızı her kontrolde takip ediyoruz.'],
+      ['Size ayrılmış zaman', 'Her görüşme yalnızca sizin hedeflerinize ve sorularınıza ayrılıyor.'],
+      ['Online da aynı özen', 'Şehir dışındaysanız aynı süreç görüntülü görüşmeyle ilerliyor.'],
+    ],
+    cta: 'Yol tarifi al',
+  },
+  en: {
+    title: 'My clinic in Ankara',
+    lead: 'A calm, sunlit room, a cup of tea and an hour where nobody is in a hurry. At the first session I take your measurements with a Tanita body composition analyser, and we build your plan together.',
+    points: [
+      ['Body composition', 'Beyond weight: we track your fat, muscle and water at every check-in.'],
+      ['Time that’s yours', 'Every session is given entirely to your goals and your questions.'],
+      ['The same care online', 'If you live elsewhere, the same process runs by video call.'],
+    ],
+    cta: 'Get directions',
+  },
+}[lang];
+---
+<section class="clinic section" aria-labelledby="clinic-title">
+  <div class="wrap grid">
+    <div class="text">
+      <h2 id="clinic-title">{copy.title}</h2>
+      <p class="lead">{copy.lead}</p>
+      <dl class="points">
+        {copy.points.map(([t, d]) => (
+          <div>
+            <dt>{t}</dt>
+            <dd>{d}</dd>
+          </div>
+        ))}
+      </dl>
+      <address class="addr">
+        <Icon name="pin" size={22} />
+        <span>
+          {clinicAddress()}
+          <a class="text-link" href={site.clinic.mapsUrl} target="_blank" rel="noopener">{copy.cta}</a>
+        </span>
+      </address>
+    </div>
+
+    <div class="collage">
+      <Photo photo={photos.lounge} lang={lang} sizes="(min-width: 1000px) 44vw, 92vw" ratio="4 / 3" reveal class="c-lounge" />
+      <Photo photo={photos.tanita} lang={lang} sizes="(min-width: 1000px) 20vw, 45vw" ratio="3 / 4" reveal class="c-tanita" />
+      <Photo photo={photos.doorsign} lang={lang} sizes="(min-width: 1000px) 22vw, 45vw" ratio="1 / 1" reveal class="c-door" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: var(--space-5); align-items: center; }
+  @media (min-width: 1000px) { .grid { grid-template-columns: 0.85fr 1.15fr; gap: var(--space-6); } }
+  h2 { font-size: var(--step-4); max-width: 12ch; }
+  .lead { margin-top: var(--space-3); }
+  .points { margin-block: var(--space-4); border-top: 1px solid var(--line); }
+  .points div { display: grid; gap: 0.2rem; padding-block: var(--space-2); border-bottom: 1px solid var(--line); }
+  @media (min-width: 640px) { .points div { grid-template-columns: 12rem 1fr; gap: var(--space-3); } }
+  dt { font-family: var(--font-display); font-size: var(--step-1); }
+  dd { margin: 0; color: var(--zeytin-80); }
+
+  .addr { display: flex; gap: 0.6rem; align-items: flex-start; font-style: normal; max-width: 30rem; }
+  .addr :global(svg) { flex: none; margin-top: 0.15rem; color: var(--sumak); }
+  .addr span { display: grid; gap: 0.4rem; justify-items: start; }
+  .collage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'lounge lounge'
+      'tanita door';
+    gap: var(--space-2);
+  }
+  @media (min-width: 640px) {
+    .collage {
+      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-areas:
+        'lounge lounge'
+        'tanita door'
+        'tanita .';
+      gap: var(--space-3);
+    }
+  }
+  .collage :global(.photo) { border-radius: var(--radius-m); }
+  .collage :global(.c-lounge) { grid-area: lounge; }
+  .collage :global(.c-tanita) { grid-area: tanita; }
+  .collage :global(.c-door) { grid-area: door; align-self: start; }
+  @media (min-width: 640px) { .collage :global(.c-tanita) { margin-top: calc(var(--space-5) * -1); width: 82%; justify-self: end; } }
+</style>

@@ -1,0 +1,8 @@
+---
+/** Shows a dashed "missing" tag in `npm run dev` only; renders nothing in production builds. */
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; what: string }
+const { lang, what } = Astro.props;
+const t = useT(lang);
+---
+{import.meta.env.DEV && <span class="missing">{what}: {t('dev.missing')}</span>}

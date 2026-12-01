@@ -1,0 +1,91 @@
+---
+/**
+ * Booking calendar (Calendly / Cal.com). The third-party calendar loads only after
+ * the visitor clicks, so the page stays fast and no data reaches the provider before consent.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  tr: {
+    title: 'Takvimden saat seçin',
+    body: 'Size uygun gün ve saati seçerek ön görüşmenizi hemen planlayın. Formu doldurmayı tercih ederseniz aşağıdan devam edebilirsiniz.',
+    load: 'Takvimi göster',
+    note: 'Takvim, randevu sağlayıcısının sitesinden yüklenir.',
+    privacy: 'Ayrıntılar',
+    frame: 'Ön görüşme takvimi',
+  },
+  en: {
+    title: 'Pick a time in the calendar',
+    body: 'Choose a day and time that suits you to book your first call right away. If you’d rather fill in the form, continue below.',
+    load: 'Show the calendar',
+    note: 'The calendar loads from the booking provider’s website.',
+    privacy: 'Details',
+    frame: 'First call calendar',
+  },
+}[lang];
+let src = '';
+if (site.bookingUrl) {
+  const u = new URL(site.bookingUrl);
+  if (u.hostname.includes('calendly')) {
+    u.searchParams.set('hide_gdpr_banner', '1');
+    u.searchParams.set('primary_color', '8a2e3b');
+  } else {
+    u.searchParams.set('embed', 'true');
+  }
+  src = u.href;
+}
+---
+{site.bookingUrl ? (
+  <section class="booking" id="randevu" aria-labelledby="booking-title" data-booking data-src={src} data-frame-title={copy.frame}>
+    <div class="head">
+      <span class="icon"><Icon name="calendar" size={26} /></span>
+      <div>
+        <h2 id="booking-title">{copy.title}</h2>
+        <p>{copy.body}</p>
+      </div>
+    </div>
+    <div class="slot" data-slot>
+      <button type="button" class="btn" data-load>{copy.load}</button>
+      <p class="note">{copy.note} <a class="text-link" href={path('privacy', lang)}>{copy.privacy}</a></p>
+    </div>
+  </section>
+) : (
+  null
+)}
+
+<style>
+  .booking {
+    padding: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+    border-radius: var(--radius-l);
+    background: var(--zeytin);
+    color: var(--ayran);
+    margin-bottom: var(--space-4);
+  }
+  .head { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .icon { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--fistik); color: var(--zeytin); }
+  h2 { font-size: var(--step-3); color: var(--fistik); }
+  .head p { margin-top: 0.4rem; color: #d6ddd0; max-width: 34rem; }
+  .slot { margin-top: var(--space-4); display: grid; gap: var(--space-2); justify-items: start; }
+  .note { font-size: var(--step--1); color: #b9c3b3; }
+  .note :global(.text-link) { color: var(--ayva-soft); }
+  .slot :global(iframe) { width: 100%; height: 720px; border: 0; border-radius: var(--radius-m); background: #fff; }
+  .dev { margin-bottom: var(--space-3); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-booking]').forEach((root) => {
+    root.querySelector('[data-load]')?.addEventListener('click', () => {
+      const slot = root.querySelector<HTMLElement>('[data-slot]')!;
+      const frame = document.createElement('iframe');
+      frame.src = root.dataset.src!;
+      frame.title = root.dataset.frameTitle!;
+      frame.loading = 'lazy';
+      slot.replaceChildren(frame);
+      frame.focus();
+    });
+  });
+</script>

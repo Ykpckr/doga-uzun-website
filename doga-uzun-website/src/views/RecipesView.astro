@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { photos } from '../data/photos';
+import CtaBand from '../components/CtaBand.astro';
+import { recipesFor, mealLabel } from '../lib/content';
+import { path, useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const recipes = await recipesFor(lang);
+const meals = (['breakfast', 'main', 'snack', 'drink'] as const).filter((m) => recipes.some((r) => r.data.meal === m));
+const copy = {
+  tr: { title: 'Tarifler', lead: 'Pahalı ya da bulunması zor malzeme yok. Hafta içi akşamlarına sığan, tok tutan ve gerçekten lezzetli tarifler.', description: 'Diyetisyen Doğa Uzun’dan sağlıklı ve pratik tarifler: kalori, protein ve lif bilgisiyle kahvaltılar, ana öğünler ve ara öğünler.', count: 'tarif' },
+  en: { title: 'Recipes', lead: 'Nothing expensive or hard to find. Recipes that fit a weeknight, keep you full and actually taste good.', description: 'Healthy, practical recipes from dietitian Doğa Uzun: breakfasts, main meals and snacks with calories, protein and fibre.', count: 'recipes' },
+}[lang];
+---
+<Base lang={lang} title={copy.title} description={copy.description} alternate={path('recipes', lang === 'tr' ? 'en' : 'tr')}>
+  <PageHead title={copy.title} lead={copy.lead} photo={photos.breakfast} lang={lang} />
+
+  <section class="section recipes" data-filter-root>
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label={t('recipe.filter')}>
+          <button type="button" class="chip" aria-pressed="true" data-filter="all">{t('recipe.all')}</button>
+          {meals.map((m) => (
+            <button type="button" class="chip" aria-pressed="false" data-filter={m}>{mealLabel[lang][m]}</button>
+          ))}
+        </div>
+        <p class="count" aria-live="polite"><span data-count>{recipes.length}</span> {copy.count}</p>
+      </div>
+
+      <ul class="grid">
+        {recipes.map((r) => <li data-meal={r.data.meal}><RecipeCard recipe={r} headingLevel="h2" /></li>)}
+      </ul>
+      <p class="empty" data-empty hidden>{t('recipe.empty')}</p>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .recipes { padding-top: var(--space-5); }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--line);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  }
+  .chip:hover { border-color: var(--zeytin); }
+  .chip:active { transform: scale(0.96); }
+  .chip[aria-pressed='true'] { background: var(--zeytin); border-color: var(--zeytin); color: var(--ayran); }
+  .count { font-size: var(--step--1); color: var(--zeytin-60); font-variant-numeric: tabular-nums; }
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .grid li:not([hidden]) { animation: card-in 420ms var(--ease-out) both; }
+  }
+  @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+  .empty { padding: var(--space-5) 0; color: var(--zeytin-80); }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filter-root]');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-meal]')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const apply = (f: string) => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
+      let n = 0;
+      items.forEach((li) => {
+        const show = f === 'all' || li.dataset.meal === f;
+        li.hidden = !show;
+        if (show) n++;
+      });
+      count.textContent = String(n);
+      empty.hidden = n > 0;
+      const url = new URL(location.href);
+      if (f === 'all') url.searchParams.delete('ogun'); else url.searchParams.set('ogun', f);
+      history.replaceState(null, '', url);
+    };
+    chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.filter!)));
+    const initial = new URLSearchParams(location.search).get('ogun');
+    if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial);
+  }
+</script>

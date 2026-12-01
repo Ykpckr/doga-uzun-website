@@ -1,0 +1,32 @@
+---
+import Monogram from './Monogram.astro';
+import { site } from '../config/site';
+import { path, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; inverse?: boolean }
+const { lang, inverse = false } = Astro.props;
+---
+<a class:list={['logo', { inverse }]} href={path('home', lang)} aria-label={`${site.title}, ${lang === 'tr' ? 'ana sayfa' : 'home'}`}>
+  <Monogram size={34} class="mark" />
+  <span class="words">
+    <span class="name">Doğa Uzun</span>
+    <span class="role">{lang === 'tr' ? 'Diyetisyen' : 'Dietitian'}</span>
+  </span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .logo :global(.mark) { flex: none; color: var(--zeytin); }
+  .inverse :global(.mark) { color: var(--fistik); }
+  .words { display: flex; flex-direction: column; padding-left: 0.7rem; border-left: 1px solid var(--line); }
+  .inverse .words { border-left-color: #4a584e; }
+  .name { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.01em; }
+  .role { margin-top: 0.3rem; font-size: 0.78rem; font-weight: 500; color: var(--yaprak); letter-spacing: 0.04em; }
+  .inverse .role { color: var(--fistik); }
+</style>

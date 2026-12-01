@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Missing from './Missing.astro';
+import { site, whatsappLink, clinicAddress, phoneIntl } from '../config/site';
+import { path, useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const year = new Date().getFullYear();
+const wa = whatsappLink();
+---
+<footer class="footer">
+  <div class="wrap">
+    <p class="tagline">{t('footer.tagline')}</p>
+
+    <div class="grid">
+      <div class="col brand">
+        <Logo lang={lang} inverse />
+        <p>{t('footer.practice')}</p>
+        <p class="edu">{site.education[lang]}</p>
+      </div>
+
+      <nav class="col" aria-label={t('footer.explore')}>
+        <h2>{t('footer.explore')}</h2>
+        <ul>
+          <li><a href={path('about', lang)}>{t('nav.about')}</a></li>
+          <li><a href={path('services', lang)}>{t('nav.services')}</a></li>
+          <li><a href={path('recipes', lang)}>{t('nav.recipes')}</a></li>
+          <li><a href={path('blog', lang)}>{t('nav.blog')}</a></li>
+          <li><a href={path('bmi', lang)}>{t('nav.bmi')}</a></li>
+          <li><a href={path('contact', lang)}>{t('nav.contact')}</a></li>
+        </ul>
+      </nav>
+
+      <div class="col">
+        <h2>{t('footer.contact')}</h2>
+        <ul class="contact">
+          <li><a href={`mailto:${site.email}`}><Icon name="mail" size={20} />{site.email}</a></li>
+          <li><a href={`https://www.instagram.com/${site.instagram}/`} rel="noopener" target="_blank"><Icon name="instagram" size={20} />@{site.instagram}</a></li>
+          {site.phone ? (
+            <li><a href={`tel:${phoneIntl()}`}><Icon name="phone" size={20} />{site.phone}</a></li>
+          ) : <li><Missing lang={lang} what="Telefon" /></li>}
+          {wa ? (
+            <li><a href={wa} rel="noopener" target="_blank"><Icon name="whatsapp" size={20} />WhatsApp</a></li>
+          ) : <li><Missing lang={lang} what="WhatsApp" /></li>}
+          {clinicAddress() !== site.clinic.city ? (
+            <li><span><Icon name="pin" size={20} />{clinicAddress()}</span></li>
+          ) : <li><Missing lang={lang} what="Klinik adresi" /></li>}
+        </ul>
+      </div>
+    </div>
+
+    <div class="legal">
+      <p>© {year} {site.title}. {t('footer.rights')}</p>
+      <p>{t('footer.disclaimer')}</p>
+      <a href={path('privacy', lang)}>{t('footer.privacy')}</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--zeytin);
+    color: var(--ayran);
+    padding-block: var(--space-6) var(--space-4);
+  }
+  .tagline {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.05;
+    max-width: 14ch;
+    color: var(--fistik);
+    margin-bottom: var(--space-6);
+  }
+  .grid { display: grid; gap: var(--space-5); }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1.4fr 1fr 1.2fr; } }
+  .brand p { margin-top: var(--space-2); color: #d6ddd0; max-width: 26rem; }
+  .brand .edu { font-size: var(--step--1); color: #b9c3b3; }
+  h2 { font-family: var(--font-body); font-size: var(--step--1); font-weight: 600; color: var(--fistik); margin-bottom: var(--space-2); letter-spacing: 0.02em; }
+  ul { list-style: none; padding: 0; }
+  li + li { margin-top: 0.35rem; }
+  a { text-decoration: none; transition: color var(--dur-fast) ease; }
+  a:hover { color: var(--ayva); }
+  .col a, .contact span { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.25rem; }
+  .contact :global(svg) { color: var(--fistik); flex: none; }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid #3c4a40;
+    font-size: var(--step--1);
+    color: #b9c3b3;
+  }
+  .legal a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .footer :global(.missing) { color: var(--ayva); border-color: var(--ayva); }
+</style>

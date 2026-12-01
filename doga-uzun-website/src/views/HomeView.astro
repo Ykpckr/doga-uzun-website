@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Approach from '../components/home/Approach.astro';
+import Clinic from '../components/home/Clinic.astro';
+import ServicesList from '../components/home/ServicesList.astro';
+import SeasonWheel from '../components/home/SeasonWheel.astro';
+import Process from '../components/home/Process.astro';
+import Prep from '../components/Prep.astro';
+import FitGuide from '../components/FitGuide.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import PostRow from '../components/PostRow.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { recipesFor, postsFor, recipeHref } from '../lib/content';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const recipes = await recipesFor(lang);
+const posts = (await postsFor(lang)).slice(0, 3);
+const wheelRecipes = recipes.map((r) => ({ title: r.data.title, href: recipeHref(r), months: r.data.months, art: r.data.art }));
+
+const copy = {
+  tr: {
+    recipesTitle: 'Mutfaktan',
+    recipesLead: 'Hafta içi akşamlarına sığan, bulunması kolay malzemelerle hazırlanan tarifler.',
+    recipesAll: 'Tüm tarifler',
+    postsTitle: 'Yazılar',
+    postsAll: 'Tüm yazılar',
+    bmiTitle: 'Beden kitle indeksiniz kaç?',
+    bmiBody: 'Bir başlangıç noktası olarak hesaplayın; sonucu birlikte, vücut kompozisyonunuzla yorumlayalım.',
+    bmiCta: 'BKİ hesapla',
+  },
+  en: {
+    recipesTitle: 'From the kitchen',
+    recipesLead: 'Recipes that fit into a weeknight, made with ingredients you can easily find.',
+    recipesAll: 'All recipes',
+    postsTitle: 'Articles',
+    postsAll: 'All articles',
+    bmiTitle: 'What’s your body mass index?',
+    bmiBody: 'Work it out as a starting point, then let’s read it together alongside your body composition.',
+    bmiCta: 'Calculate BMI',
+  },
+}[lang];
+---
+<Base lang={lang} alternate={path('home', lang === 'tr' ? 'en' : 'tr')}>
+  <Hero lang={lang} />
+  <FitGuide lang={lang} />
+  <Approach lang={lang} />
+  <Clinic lang={lang} />
+  <ServicesList lang={lang} />
+  <SeasonWheel lang={lang} recipes={wheelRecipes} />
+  <Process lang={lang} />
+  <Prep lang={lang} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>{copy.recipesTitle}</h2>
+          <p class="lead">{copy.recipesLead}</p>
+        </div>
+        <a class="text-link" href={path('recipes', lang)}>{copy.recipesAll}</a>
+      </div>
+      <ul class="recipe-grid">
+        {recipes.slice(0, 3).map((r) => <li><RecipeCard recipe={r} /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section posts">
+    <div class="wrap posts-grid">
+      <div>
+        <div class="sec-head">
+          <h2>{copy.postsTitle}</h2>
+          <a class="text-link" href={path('blog', lang)}>{copy.postsAll}</a>
+        </div>
+        <div class="post-list">
+          {posts.map((p) => <PostRow post={p} />)}
+        </div>
+      </div>
+      <aside class="bmi-teaser">
+        <Icon name="balance" size={32} />
+        <h2>{copy.bmiTitle}</h2>
+        <p>{copy.bmiBody}</p>
+        <a class="btn" href={path('bmi', lang)}>{copy.bmiCta}</a>
+      </aside>
+    </div>
+  </section>
+
+  <Faq lang={lang} />
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-5); }
+  .sec-head h2 { font-size: var(--step-4); }
+  .sec-head .lead { margin-top: var(--space-2); }
+  .recipe-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+  .posts { background: var(--kaymak); border-top: 1px solid var(--line); }
+  .posts-grid { display: grid; gap: var(--space-6); }
+  @media (min-width: 1000px) { .posts-grid { grid-template-columns: 1fr 22rem; align-items: start; } }
+  .post-list { border-top: 1px solid var(--line); }
+  .bmi-teaser {
+    padding: var(--space-4);
+    border-radius: var(--radius-l);
+    background: var(--ayva-soft);
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+  .bmi-teaser :global(svg) { color: var(--sumak); }
+  .bmi-teaser h2 { font-size: var(--step-3); }
+  .bmi-teaser p { color: var(--zeytin-80); }
+  .bmi-teaser .btn { margin-top: var(--space-2); }
+  @media (min-width: 1000px) { .bmi-teaser { position: sticky; top: calc(var(--header-h) + 2rem); } }
+</style>

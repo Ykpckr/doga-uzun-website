@@ -1,0 +1,9 @@
+# Netlify build settings (used for Git-based deploys). Headers live in public/_headers.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Astro 5 needs Node 18.20+; pin an LTS version so builds are reproducible.
+  NODE_VERSION = "22"

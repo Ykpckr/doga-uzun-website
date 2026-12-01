@@ -1,0 +1,110 @@
+---
+import Icon from '../Icon.astro';
+import { process } from '../../data/content';
+import { type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  tr: { title: 'Süreç nasıl ilerliyor?', lead: 'Kliniğe gelin ya da online bağlanın; adımlar aynı.' },
+  en: { title: 'How the process works', lead: 'Whether you come to the clinic or join online, the steps are the same.' },
+}[lang];
+---
+<section class="process section" id="surec">
+  <div class="wrap">
+    <h2>{copy.title}</h2>
+    <p class="lead">{copy.lead}</p>
+    <ol class="steps" data-steps>
+      {process.map((s, i) => (
+        <li style={`--i:${i}`}>
+          <div class="marker">
+            <span class="num">{i + 1}</span>
+          </div>
+          <Icon name={s.icon} size={28} class="step-icon" />
+          <h3>{s.title[lang]}</h3>
+          <p>{s.body[lang]}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  h2 { font-size: var(--step-4); }
+  .lead { margin-top: var(--space-2); }
+  .steps {
+    --line-progress: 1;
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-6);
+    display: grid;
+    gap: var(--space-5);
+  }
+  /* Connecting line: vertical on mobile, horizontal on desktop; draws in when in view */
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 2px;
+    background: var(--ayva);
+    transform-origin: top;
+    transform: scaleY(var(--line-progress));
+    transition: transform 1400ms var(--ease-out);
+  }
+  li { position: relative; padding-left: 4.5rem; }
+  .marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--zeytin);
+    color: var(--ayran);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+  li :global(.step-icon) { color: var(--yaprak); margin-bottom: var(--space-2); }
+  h3 { font-size: var(--step-2); margin-bottom: 0.5rem; }
+  li p { color: var(--zeytin-80); max-width: 28rem; }
+
+  @media (min-width: 900px) {
+    .steps { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+    .steps::before {
+      left: 1.5rem; right: 1.5rem; top: 1.5rem; bottom: auto;
+      width: auto; height: 2px;
+      transform-origin: left;
+      transform: scaleX(var(--line-progress));
+    }
+    li { padding-left: 0; padding-top: 4.75rem; }
+  }
+
+  .steps.is-pending { --line-progress: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .steps .marker { transition: transform 500ms var(--ease-spring); transition-delay: calc(300ms + var(--i) * 350ms); }
+    .steps.is-pending .marker { transform: scale(0.4); }
+  }
+</style>
+
+<script>
+  const steps = document.querySelector<HTMLElement>('[data-steps]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (steps && !reduce && 'IntersectionObserver' in window) {
+    // Only defer the animation if the list starts below the fold.
+    if (steps.getBoundingClientRect().top > window.innerHeight) {
+      steps.classList.add('is-pending');
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          steps.classList.remove('is-pending');
+          io.disconnect();
+        }
+      }, { threshold: 0.35 });
+      io.observe(steps);
+    }
+  }
+</script>

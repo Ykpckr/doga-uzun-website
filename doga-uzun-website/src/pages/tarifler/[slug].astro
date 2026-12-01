@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import V from '../../views/RecipeView.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('recipes', (e) => e.data.lang === 'tr' && (import.meta.env.DEV || !('draft' in e.data) || !e.data.draft));
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<V recipe={entry} />

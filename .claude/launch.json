@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "doga-uzun-dev",
+      "runtimeExecutable": "C:/PROGRA~1/nodejs/npm.cmd",
+      "runtimeArgs": ["--prefix", "doga-uzun-website", "run", "dev", "--", "--port", "4321"],
+      "port": 4321
+    }
+  ]
+}

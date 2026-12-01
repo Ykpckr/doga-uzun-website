@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../config/site';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const e = site.email;
+---
+{lang === 'tr' ? (
+  <Base lang="tr" title="KVKK aydınlatma metni" description="Diyetisyen Doğa Uzun web sitesi kişisel verilerin korunması aydınlatma metni." alternate={path('privacy', 'en')}>
+    <PageHead title="KVKK aydınlatma metni" lead="6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında, kişisel verilerinizin nasıl işlendiğini açıklıyoruz." />
+    <section class="wrap legal">
+      <div class="prose">
+        <h2>Veri sorumlusu</h2>
+        <p>Bu sitedeki iletişim formu aracılığıyla paylaştığınız kişisel veriler, veri sorumlusu sıfatıyla Diyetisyen Doğa Uzun tarafından işlenir. İletişim: <a href={`mailto:${e}`}>{e}</a>.</p>
+        <h2>Hangi verileri işliyoruz?</h2>
+        <p>İletişim formunda yazdığınız ad soyad, yaş, telefon numarası, e-posta adresi, danışmanlık hedefiniz, görüşme tercihiniz ve eklemek istediğiniz not. Notunuzda sağlık durumunuza ilişkin bilgi paylaşırsanız bu bilgiler özel nitelikli kişisel veri sayılır.</p>
+        <h2>Hangi amaçla ve hangi hukuki sebeple?</h2>
+        <p>Verileriniz yalnızca talebinize dönüş yapmak ve ön görüşmeyi planlamak amacıyla, formdaki onay kutusuyla verdiğiniz açık rızanıza dayanarak işlenir. Pazarlama amacıyla kullanılmaz ve üçüncü kişilere satılmaz.</p>
+        <h2>Verileriniz kimlere aktarılır?</h2>
+        <p>Form gönderimleri, e-posta ile iletilmesi için FormSubmit (formsubmit.co) form hizmeti ve e-posta sağlayıcısı üzerinden ulaşır. Bu hizmetlerin sunucuları yurt dışında bulunabilir; FormSubmit gönderimleri 30 gün saklar. Bunun dışında verileriniz, yasal bir zorunluluk olmadıkça kimseyle paylaşılmaz.</p>
+        <h2>Ne kadar süre saklanır?</h2>
+        <p>Danışmanlık süreci başlamazsa verileriniz talebinizin sonuçlanmasından sonra makul bir süre içinde silinir. Danışmanlık süreci başlarsa, ilgili mevzuatın öngördüğü süreler boyunca saklanır.</p>
+        <h2>Haklarınız</h2>
+        <p>KVKK’nın 11. maddesi uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, işlenmesine itiraz etme ve açık rızanızı geri alma haklarına sahipsiniz. Taleplerinizi <a href={`mailto:${e}`}>{e}</a> adresine iletebilirsiniz.</p>
+        <h2>Çerezler ve ölçüm</h2>
+        <p>Bu site kendi çerezlerini veya ziyaretçi takip aracı kullanmaz. Yazı tipleri sitenin kendi sunucusundan yüklenir. BKİ hesaplama aracına girdiğiniz bilgiler yalnızca tarayıcınızda hesaplanır, hiçbir yere gönderilmez. İletişim sayfasındaki randevu takvimini açmayı seçerseniz takvim, randevu sağlayıcısının (Calendly veya Cal.com) sitesinden yüklenir; bu durumda o hizmetin gizlilik koşulları geçerlidir. İletişim sayfasındaki klinik haritası Google Haritalar’dan yüklenir ve Google’ın gizlilik koşullarına tabidir.</p>
+      </div>
+    </section>
+  </Base>
+) : (
+  <Base lang="en" title="Privacy notice" description="Privacy notice for the website of dietitian Doğa Uzun." alternate={path('privacy', 'tr')}>
+    <PageHead title="Privacy notice" lead="How your personal data is handled, in line with Turkey’s Personal Data Protection Law No. 6698 (KVKK)." />
+    <section class="wrap legal">
+      <div class="prose">
+        <h2>Data controller</h2>
+        <p>Personal data you share through the contact form on this site is processed by dietitian Doğa Uzun as data controller. Contact: <a href={`mailto:${e}`}>{e}</a>.</p>
+        <h2>What data we process</h2>
+        <p>The name, age, phone number, email address, goal, meeting preference and any note you write in the contact form. If your note includes information about your health, it counts as special category personal data.</p>
+        <h2>Why, and on what legal basis</h2>
+        <p>Your data is processed only to reply to your request and arrange a first call, based on the explicit consent you give with the checkbox on the form. It is not used for marketing and is never sold.</p>
+        <h2>Who receives your data</h2>
+        <p>Form submissions reach us through the FormSubmit (formsubmit.co) form service and an email provider, whose servers may be located outside Turkey; FormSubmit keeps submissions for 30 days. Otherwise, your data is not shared with anyone unless the law requires it.</p>
+        <h2>How long it is kept</h2>
+        <p>If no consultation follows, your data is deleted within a reasonable time after your request is resolved. If a consultation begins, it is kept for the periods required by the relevant legislation.</p>
+        <h2>Your rights</h2>
+        <p>Under Article 11 of the KVKK, you have the right to learn whether your data is processed, request information, ask for it to be corrected or deleted, object to its processing and withdraw your consent. Send requests to <a href={`mailto:${e}`}>{e}</a>.</p>
+        <h2>Cookies and analytics</h2>
+        <p>This site sets no cookies of its own and uses no visitor tracking. Fonts are served from the site itself. Anything you enter in the BMI calculator is calculated in your browser and never sent anywhere. If you choose to open the booking calendar on the contact page, it loads from the booking provider’s website (Calendly or Cal.com), and that service’s privacy terms apply. The clinic map on the contact page loads from Google Maps and is subject to Google’s privacy terms.</p>
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .legal { padding-block: var(--space-4) var(--space-7); }
+</style>

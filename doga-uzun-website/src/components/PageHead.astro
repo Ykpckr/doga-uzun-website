@@ -1,0 +1,50 @@
+---
+import Art, { type ArtName } from './Art.astro';
+import Photo from './Photo.astro';
+import type { Photo as PhotoData } from '../data/photos';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  lead?: string;
+  art?: ArtName;
+  photo?: PhotoData;
+  lang?: Lang;
+  tone?: 'plain' | 'fistik';
+}
+const { title, lead, art, photo, lang = 'tr', tone = 'plain' } = Astro.props;
+---
+<header class:list={['page-head', `tone-${tone}`, { 'has-photo': photo }]}>
+  <div class="wrap grid">
+    <div>
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+    {photo ? (
+      <Photo photo={photo} lang={lang} sizes="(min-width: 800px) 30vw, 90vw" eager ratio="4 / 5" class="head-photo" />
+    ) : art && <Art name={art} draw delay={200} class="head-art" strokeWidth={1.6} />}
+  </div>
+</header>
+
+<style>
+  .page-head { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+  .tone-fistik { background: var(--fistik); }
+  .grid { display: grid; gap: var(--space-4); align-items: end; }
+  @media (min-width: 800px) { .grid { grid-template-columns: 1fr auto; } }
+  .has-photo .grid { align-items: center; }
+  @media (min-width: 800px) { .has-photo .grid { grid-template-columns: 1.3fr 0.7fr; gap: var(--space-6); } }
+  h1 { font-size: var(--step-5); letter-spacing: -0.02em; max-width: 15ch; }
+  .lead { margin-top: var(--space-3); }
+  .page-head :global(.head-art) { width: clamp(6rem, 14vw, 10rem); color: var(--yaprak); display: none; }
+  @media (min-width: 800px) { .page-head :global(.head-art) { display: block; } }
+  .page-head :global(.head-photo) { border-radius: 999px 999px var(--radius-m) var(--radius-m); max-width: 24rem; width: 100%; justify-self: end; }
+  @media (max-width: 799px) { .page-head :global(.head-photo) { max-width: 18rem; justify-self: start; } }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 { animation: head-in 900ms var(--ease-out) both; }
+    .lead { animation: head-in 900ms var(--ease-out) 140ms both; }
+    .page-head :global(.head-photo) { animation: photo-in 1400ms var(--ease-out) 100ms both; }
+  }
+  @keyframes head-in { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes photo-in { from { clip-path: inset(100% 0 0 0 round 999px 999px 1rem 1rem); } to { clip-path: inset(0 0 0 0 round 999px 999px 1rem 1rem); } }
+</style>

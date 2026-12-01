@@ -1,0 +1,82 @@
+---
+/**
+ * Phones only: a slim bar fixed to the bottom of the screen with the booking action and
+ * a direct-message shortcut. Appears after the first screen; hidden on the contact page.
+ */
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../config/site';
+import { bookCta } from '../lib/cta';
+import { useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const book = bookCta(lang);
+const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const dm = wa
+  ? { href: wa, icon: 'whatsapp' as const, label: t('cta.whatsapp'), short: 'WhatsApp' }
+  : { href: `https://ig.me/m/${site.instagram}`, icon: 'instagram' as const, label: t('cta.instagram'), short: 'Instagram' };
+---
+<div class="mobile-bar" data-mobile-bar aria-label={lang === 'tr' ? 'Hızlı iletişim' : 'Quick contact'} role="region">
+  <a class="btn book" href={book.href}>{book.label}</a>
+  <a class="dm" href={dm.href} target="_blank" rel="noopener" aria-label={dm.label}>
+    <Icon name={dm.icon} size={22} />
+    <span>{dm.short}</span>
+  </a>
+</div>
+
+<style>
+  .mobile-bar { display: none; }
+  @media (max-width: 767px) {
+    .mobile-bar {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      z-index: var(--z-header);
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.45rem;
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--zeytin) 96%, transparent);
+      box-shadow: 0 10px 30px rgb(30 43 34 / 0.28);
+      transform: translateY(calc(100% + 2rem));
+      transition: transform var(--dur-slow) var(--ease-out);
+    }
+    .mobile-bar.is-visible { transform: none; }
+    .book { flex: 1; min-height: 3rem; font-size: 0.98rem; }
+    .dm {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 3rem;
+      padding: 0 1rem;
+      border-radius: var(--radius-pill);
+      color: var(--ayran);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background-color var(--dur-fast) ease;
+    }
+    .dm:active { background: #33423a; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mobile-bar]');
+  // Not on the contact page, where the form is the call to action.
+  const onContact = /\/(iletisim|en\/contact)\/?$/.test(location.pathname);
+  if (bar && !onContact) {
+    let ticking = false;
+    const update = () => {
+      const pastHero = window.scrollY > window.innerHeight * 0.6;
+      const nearEnd = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 160;
+      bar.classList.toggle('is-visible', pastHero && !nearEnd);
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } }, { passive: true });
+    update();
+  } else if (bar) {
+    bar.remove();
+  }
+</script>

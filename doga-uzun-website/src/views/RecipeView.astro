@@ -1,0 +1,292 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { recipesFor, translationOf, mealLabel, type Recipe } from '../lib/content';
+import { path, useT } from '../i18n/ui';
+
+interface Props { recipe: Recipe }
+const { recipe } = Astro.props;
+const d = recipe.data;
+const lang = d.lang;
+const t = useT(lang);
+const alternate = await translationOf(recipe, 'recipes');
+const others = (await recipesFor(lang)).filter((r) => r.id !== recipe.id).slice(0, 3);
+
+const kcalFrom = { protein: d.protein * 4, carbs: d.carbs * 4, fat: d.fat * 9 };
+const total = kcalFrom.protein + kcalFrom.carbs + kcalFrom.fat;
+const macros = [
+  { key: 'protein', label: t('recipe.protein'), g: d.protein, pct: Math.round((kcalFrom.protein / total) * 100), color: 'var(--yaprak)' },
+  { key: 'carbs', label: t('recipe.carbs'), g: d.carbs, pct: Math.round((kcalFrom.carbs / total) * 100), color: 'var(--ayva)' },
+  { key: 'fat', label: t('recipe.fat'), g: d.fat, pct: Math.round((kcalFrom.fat / total) * 100), color: 'var(--sumak)' },
+];
+const monthNames = d.months.map((m) => t(`month.${m}` as 'month.0'));
+const servingsLabel = d.art === 'cookie' ? (lang === 'tr' ? 'adet' : 'cookies') : t('recipe.servings');
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: d.title,
+  description: d.summary,
+  inLanguage: lang,
+  author: { '@type': 'Person', name: 'Doğa Uzun' },
+  totalTime: `PT${d.minutes}M`,
+  recipeYield: `${d.servings}`,
+  recipeCategory: mealLabel[lang][d.meal],
+  recipeIngredient: d.ingredients,
+  recipeInstructions: d.steps.map((s) => ({ '@type': 'HowToStep', text: s })),
+  nutrition: {
+    '@type': 'NutritionInformation',
+    calories: `${d.kcal} kcal`,
+    proteinContent: `${d.protein} g`,
+    carbohydrateContent: `${d.carbs} g`,
+    fatContent: `${d.fat} g`,
+    fiberContent: `${d.fiber} g`,
+  },
+  ...(d.image && { image: new URL(d.image, site.url).href }),
+};
+const storageKey = `recipe:${d.key}`;
+---
+<Base lang={lang} title={d.title} description={d.summary} alternate={alternate} type="article" jsonLd={ld}>
+  <article>
+    <header class="r-head">
+      <div class="wrap grid">
+        <div class="text">
+          <a class="back" href={path('recipes', lang)}><Icon name="arrow" size={18} class="flip" />{t('recipe.back')}</a>
+          <p class="meal">{mealLabel[lang][d.meal]}</p>
+          <h1>{d.title}</h1>
+          <p class="lead">{d.summary}</p>
+          <dl class="facts">
+            <div><dt><Icon name="clock" size={20} /><span class="visually-hidden">{lang === 'tr' ? 'Süre' : 'Time'}</span></dt><dd>{d.minutes} {t('recipe.minutes')}</dd></div>
+            <div><dt class="visually-hidden">{lang === 'tr' ? 'Enerji' : 'Energy'}</dt><dd>{d.kcal} {t('recipe.kcal')}</dd></div>
+            <div><dt class="visually-hidden">{lang === 'tr' ? 'Miktar' : 'Yield'}</dt><dd>{d.servings} {servingsLabel}</dd></div>
+          </dl>
+        </div>
+        <div class="visual">
+          {d.image ? (
+            <img src={d.image} alt={d.title} width="900" height="900" fetchpriority="high" />
+          ) : (
+            <Art name={d.art} draw delay={150} class="r-art" strokeWidth={1.5} />
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap body">
+      <section class="ingredients" aria-labelledby="ing-title" data-checklist={storageKey}>
+        <h2 id="ing-title">{t('recipe.ingredients')}</h2>
+        <p class="hint">{lang === 'tr' ? 'Hazırladıkça işaretleyin.' : 'Tick them off as you go.'}</p>
+        <ul>
+          {d.ingredients.map((ing, i) => (
+            <li>
+              <label>
+                <input type="checkbox" data-i={i} />
+                <span class="box" aria-hidden="true"><Icon name="check" size={16} /></span>
+                <span class="label">{ing}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="method" aria-labelledby="method-title">
+        <h2 id="method-title">{t('recipe.method')}</h2>
+        <ol>
+          {d.steps.map((s, i) => (
+            <li><span class="n" aria-hidden="true">{i + 1}</span><p>{s}</p></li>
+          ))}
+        </ol>
+
+        {d.note && (
+          <aside class="note">
+            <h3>{t('recipe.note')}</h3>
+            <p>{d.note}</p>
+          </aside>
+        )}
+      </section>
+
+      <aside class="nutrition" aria-labelledby="nut-title">
+        <h2 id="nut-title">{t('recipe.nutrition')}</h2>
+        <p class="kcal"><span>{d.kcal}</span> kcal</p>
+        <div class="bar" aria-hidden="true">
+          {macros.map((m) => <span style={`--w:${m.pct}%;--c:${m.color}`}></span>)}
+        </div>
+        <table>
+          <caption class="visually-hidden">{t('recipe.nutrition')}</caption>
+          <tbody>
+            {macros.map((m) => (
+              <tr>
+                <th scope="row"><span class="dot" style={`--c:${m.color}`}></span>{m.label}</th>
+                <td>{m.g} g</td>
+                <td class="pct">{lang === 'tr' ? `%${m.pct}` : `${m.pct}%`}</td>
+              </tr>
+            ))}
+            <tr>
+              <th scope="row"><span class="dot" style="--c:var(--zeytin-60)"></span>{t('recipe.fiber')}</th>
+              <td>{d.fiber} g</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="season"><Icon name="leaf" size={18} />{t('recipe.inSeason')}: {monthNames.join(', ')}</p>
+      </aside>
+    </div>
+  </article>
+
+  <section class="section more">
+    <div class="wrap">
+      <h2>{lang === 'tr' ? 'Başka bir tarif' : 'Try another recipe'}</h2>
+      <ul>
+        {others.map((r) => <li><RecipeCard recipe={r} /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .r-head { padding-block: var(--space-4) var(--space-5); }
+  .grid { display: grid; gap: var(--space-4); align-items: center; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1.2fr 0.8fr; gap: var(--space-6); } }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--zeytin-80);
+  }
+  .back:hover { color: var(--sumak); }
+  .back :global(.flip) { transform: scaleX(-1); }
+  .meal { margin-top: var(--space-3); font-weight: 600; color: var(--yaprak); }
+  h1 { font-size: var(--step-5); margin-top: 0.5rem; max-width: 16ch; }
+  .lead { margin-top: var(--space-3); }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-4); }
+  .facts div {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--kaymak);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .facts dt { display: inline-flex; color: var(--yaprak); }
+  .facts dd { margin: 0; }
+  .visual {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--fistik);
+    color: var(--zeytin);
+    overflow: hidden;
+    width: min(100%, 24rem);
+    justify-self: center;
+  }
+  .visual img { width: 100%; height: 100%; object-fit: cover; }
+  .visual :global(.r-art) { width: 52%; }
+
+  .body {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 1000px) {
+    .body { grid-template-columns: 1fr 1.3fr 0.9fr; gap: var(--space-5); align-items: start; }
+    .nutrition { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  }
+  .body h2 { font-size: var(--step-3); }
+  .hint { font-size: var(--step--1); color: var(--zeytin-60); margin-top: 0.25rem; }
+
+  .ingredients ul { list-style: none; padding: 0; margin-top: var(--space-3); }
+  .ingredients li { border-bottom: 1px solid var(--line); }
+  label { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.7rem 0; cursor: pointer; }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .box {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.05rem;
+    border-radius: 0.4rem;
+    border: 1.5px solid var(--zeytin-60);
+    color: transparent;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
+  }
+  input:checked + .box { background: var(--yaprak); border-color: var(--yaprak); color: #fff; transform: scale(1.08); }
+  input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .label { transition: color var(--dur-med) ease; }
+  input:checked ~ .label { color: var(--zeytin-60); text-decoration: line-through; text-decoration-color: var(--yaprak); }
+
+  .method ol { list-style: none; padding: 0; margin-top: var(--space-3); counter-reset: none; }
+  .method li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-2); padding-block: var(--space-2); }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--zeytin);
+    color: var(--ayran);
+    font-family: var(--font-display);
+  }
+  .method li p { padding-top: 0.25rem; line-height: 1.65; }
+  .note {
+    margin-top: var(--space-4);
+    padding: var(--space-3);
+    border-radius: var(--radius-m);
+    background: var(--ayva-soft);
+  }
+  .note h3 { font-size: var(--step-1); margin-bottom: 0.4rem; }
+
+  .nutrition { padding: var(--space-3); border-radius: var(--radius-l); background: var(--kaymak); border: 1px solid var(--line); }
+  .nutrition h2 { font-family: var(--font-body); font-size: var(--step--1); font-weight: 600; color: var(--zeytin-60); }
+  .kcal { font-size: var(--step-1); margin-top: 0.25rem; }
+  .kcal span { font-family: var(--font-display); font-size: var(--step-4); line-height: 1; margin-right: 0.25rem; }
+  .bar { display: flex; height: 0.75rem; border-radius: var(--radius-pill); overflow: hidden; margin-top: var(--space-3); gap: 2px; }
+  .bar span { width: var(--w); background: var(--c); transform-origin: left; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar span { animation: grow 900ms var(--ease-out) 300ms both; }
+  }
+  @keyframes grow { from { transform: scaleX(0); } }
+  table { width: 100%; border-collapse: collapse; margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  th { display: flex; align-items: center; gap: 0.5rem; }
+  td { text-align: right; font-weight: 600; }
+  td.pct { width: 3.5rem; color: var(--zeytin-60); font-weight: 400; }
+  .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); }
+  .season { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: var(--space-3); font-size: var(--step--1); color: var(--zeytin-80); }
+  .season :global(svg) { flex: none; color: var(--yaprak); margin-top: 0.15rem; }
+
+  .more { background: var(--kaymak); border-top: 1px solid var(--line); }
+  .more h2 { font-size: var(--step-4); margin-bottom: var(--space-4); }
+  .more ul { list-style: none; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+</style>
+
+<script>
+  // Remember ticked ingredients for this recipe (handy while cooking; stays on this device only).
+  document.querySelectorAll<HTMLElement>('[data-checklist]').forEach((list) => {
+    const key = list.dataset.checklist!;
+    const boxes = [...list.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    let saved: number[] = [];
+    try { saved = JSON.parse(sessionStorage.getItem(key) || '[]'); } catch {}
+    boxes.forEach((b, i) => {
+      b.checked = saved.includes(i);
+      b.addEventListener('change', () => {
+        const on = boxes.flatMap((x, j) => (x.checked ? [j] : []));
+        try { sessionStorage.setItem(key, JSON.stringify(on)); } catch {}
+      });
+    });
+  });
+</script>

@@ -1,0 +1,276 @@
+---
+/**
+ * Signature piece: a wheel of the year that turns to the current month and
+ * shows what Ankara's markets have in season, plus recipes that use it.
+ * Accessible as a radio group (arrow keys, Home/End); static without JS.
+ */
+import Art, { type ArtName } from '../Art.astro';
+import { seasons } from '../../data/content';
+import { useT, type Lang } from '../../i18n/ui';
+
+interface RecipeLink { title: string; href: string; months: number[]; art: ArtName }
+interface Props { lang: Lang; recipes: RecipeLink[] }
+const { lang, recipes } = Astro.props;
+const t = useT(lang);
+
+const short = {
+  tr: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}[lang];
+const months = Array.from({ length: 12 }, (_, i) => t(`month.${i}` as `month.${0}`));
+const seasonArt: { art: ArtName; months: number[] }[] = [
+  { art: 'lemon', months: [11, 0, 1] },
+  { art: 'olive', months: [2, 3, 4] },
+  { art: 'fig', months: [5, 6, 7] },
+  { art: 'pomegranate', months: [8, 9, 10] },
+];
+// Server render shows January (rotation 0); the script turns the wheel to today's month.
+const initial = 0;
+---
+<section class="season section" id="mevsim" aria-labelledby="season-title">
+  <div class="wrap grid">
+    <div class="intro">
+      <h2 id="season-title">{t('season.title')}</h2>
+      <p class="lead">{t('season.lead')}</p>
+    </div>
+
+    <div class="wheel" data-wheel style="--rot:0deg">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="49" />
+        <circle cx="50" cy="50" r="35" class="inner" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <line x1="50" y1="12" x2="50" y2="15.5" transform={`rotate(${i * 30 + 15} 50 50)`} />
+        ))}
+      </svg>
+      <span class="notch" aria-hidden="true"></span>
+
+      <div class="center" aria-hidden="true">
+        {seasonArt.map((s) => (
+          <div class="center-art" data-art-months={s.months.join(',')} data-active={s.months.includes(initial) ? '' : undefined}>
+            <Art name={s.art} strokeWidth={1.6} />
+          </div>
+        ))}
+      </div>
+
+      <div class="months" role="radiogroup" aria-label={t('season.pick')} data-months>
+        {short.map((m, i) => (
+          <button
+            type="button"
+            role="radio"
+            class="month"
+            aria-checked={i === initial ? 'true' : 'false'}
+            tabindex={i === initial ? 0 : -1}
+            aria-label={months[i]}
+            data-month={i}
+            style={`--a:${i * 30}deg`}
+          >
+            <span>{m}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="panel">
+      <p class="month-name" data-month-name aria-live="polite">{months[initial]}</p>
+      {seasons.map((s, i) => (
+        <ul class="produce" data-produce={i} hidden={i !== initial}>
+          {s[lang].map((item, j) => <li style={`--j:${j}`}>{item}</li>)}
+        </ul>
+      ))}
+      <h3>{t('season.recipes')}</h3>
+      <ul class="recipes" data-recipes>
+        {recipes.map((r) => (
+          <li data-recipe-months={r.months.join(',')} hidden={!r.months.includes(initial)}>
+            <a href={r.href}>
+              <Art name={r.art} class="r-art" strokeWidth={3} />
+              <span>{r.title}</span>
+            </a>
+          </li>
+        ))}
+        <li class="empty" data-recipe-empty hidden={recipes.some((r) => r.months.includes(initial))}>{t('season.noRecipe')}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .season { background: var(--fistik); overflow: clip; }
+  .grid { display: grid; gap: var(--space-5); align-items: center; }
+  @media (min-width: 1000px) {
+    .grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--space-5); }
+    .intro { align-self: start; }
+  }
+  h2 { font-size: var(--step-4); margin-bottom: var(--space-2); max-width: 12ch; }
+  .intro .lead { color: var(--zeytin); }
+
+  /* Wheel */
+  .wheel {
+    --size: min(86vw, 27rem);
+    --r: calc(var(--size) / 2 - 1.75rem);
+    position: relative;
+    width: var(--size);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+  .ring {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: var(--zeytin);
+    stroke-width: 0.35;
+    transform: rotate(calc(var(--rot) * -1));
+    transition: transform 1100ms var(--ease-out);
+  }
+  .ring .inner { stroke-dasharray: 0.8 1.6; }
+  .ring line { stroke-width: 0.5; stroke-linecap: round; }
+  .notch {
+    position: absolute;
+    top: -0.9rem;
+    left: 50%;
+    width: 0;
+    height: 0;
+    translate: -50% 0;
+    border-inline: 0.5rem solid transparent;
+    border-top: 0.7rem solid var(--sumak);
+  }
+  .center {
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background: var(--kaymak);
+    color: var(--yaprak);
+    display: grid;
+    place-items: center;
+  }
+  .center-art {
+    grid-area: 1 / 1;
+    width: 62%;
+    opacity: 0;
+    transform: scale(0.9) rotate(-8deg);
+    transition: opacity 600ms var(--ease-out), transform 900ms var(--ease-out);
+  }
+  .center-art[data-active] { opacity: 1; transform: none; }
+
+  .months { position: absolute; inset: 0; }
+  .month {
+    --angle: calc(var(--a) - var(--rot));
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem;
+    border-radius: 50%;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--zeytin);
+    transform: rotate(var(--angle)) translateY(calc(var(--r) * -1)) rotate(calc(var(--angle) * -1));
+    transition:
+      transform 1100ms var(--ease-out),
+      background-color var(--dur-med) ease,
+      color var(--dur-med) ease;
+    touch-action: manipulation;
+  }
+  .month:hover { background: color-mix(in srgb, var(--kaymak) 70%, transparent); }
+  .month[aria-checked='true'] { background: var(--sumak); color: #fff; }
+
+  /* Panel */
+  .panel { min-height: 20rem; }
+  .month-name { font-family: var(--font-display); font-size: var(--step-3); color: var(--sumak-deep); }
+  .produce { list-style: none; padding: 0; margin-top: var(--space-2); }
+  .produce li {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.35;
+    border-bottom: 1px solid color-mix(in srgb, var(--zeytin) 22%, transparent);
+    padding-block: 0.3rem;
+  }
+  h3 { font-family: var(--font-body); font-size: var(--step--1); font-weight: 600; margin-top: var(--space-4); margin-bottom: 0.5rem; }
+  .recipes { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  .recipes a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.4rem 1rem 0.4rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--kaymak);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  }
+  .recipes a:hover { background: #fff; }
+  .recipes a:active { transform: scale(0.98); }
+  .recipes :global(.r-art) { width: 2.25rem; flex: none; color: var(--yaprak); }
+  .empty { color: var(--zeytin-80); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .produce:not([hidden]) li { animation: item-in 520ms var(--ease-out) both; animation-delay: calc(var(--j) * 50ms); }
+    .recipes li:not([hidden]) { animation: item-in 520ms var(--ease-out) 200ms both; }
+  }
+  @keyframes item-in { from { opacity: 0; transform: translateY(8px); } }
+</style>
+
+<script>
+  const wheel = document.querySelector<HTMLElement>('[data-wheel]');
+  if (wheel) {
+    const section = wheel.closest('section')!;
+    const buttons = [...wheel.querySelectorAll<HTMLButtonElement>('[data-month]')];
+    const arts = [...wheel.querySelectorAll<HTMLElement>('[data-art-months]')];
+    const name = section.querySelector<HTMLElement>('[data-month-name]')!;
+    const lists = [...section.querySelectorAll<HTMLElement>('[data-produce]')];
+    const recipes = [...section.querySelectorAll<HTMLElement>('[data-recipe-months]')];
+    const empty = section.querySelector<HTMLElement>('[data-recipe-empty]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let current = 0;
+    let rotation = 0; // cumulative degrees so the wheel always takes the short way round
+
+    const select = (m: number, focus = false) => {
+      const delta = ((((m - current) * 30) % 360) + 540) % 360 - 180;
+      rotation += delta;
+      current = m;
+      wheel.style.setProperty('--rot', `${rotation}deg`);
+      buttons.forEach((b, i) => {
+        const on = i === m;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+      });
+      arts.forEach((a) => a.toggleAttribute('data-active', a.dataset.artMonths!.split(',').map(Number).includes(m)));
+      name.textContent = buttons[m].getAttribute('aria-label');
+      lists.forEach((l) => (l.hidden = Number(l.dataset.produce) !== m));
+      let any = false;
+      recipes.forEach((r) => {
+        const show = r.dataset.recipeMonths!.split(',').map(Number).includes(m);
+        r.hidden = !show;
+        any ||= show;
+      });
+      if (empty) empty.hidden = any;
+    };
+
+    buttons.forEach((b, i) => b.addEventListener('click', () => select(i)));
+    wheel.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (e.key in keys) { e.preventDefault(); select((current + keys[e.key] + 12) % 12, true); }
+      else if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); select(11, true); }
+    });
+
+    // Turn to today's month: as a visible moment when the wheel scrolls into view.
+    const today = new Date().getMonth();
+    if (reduce || !('IntersectionObserver' in window)) {
+      select(today);
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setTimeout(() => select(today), 250);
+        }
+      }, { threshold: 0.45 });
+      io.observe(wheel);
+    }
+  }
+</script>

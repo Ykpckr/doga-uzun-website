@@ -1,0 +1,45 @@
+---
+import { principles } from '../../data/content';
+import { type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  tr: {
+    title: 'Diyet listesi değil, size ait bir düzen.',
+    body: 'Çoğu diyet, hayatınızı plana uydurmanızı ister. Ben tersini yapıyorum: Planı sizin hayatınıza göre kuruyorum. Sevdiğiniz yemekler, yoğun günleriniz, mutfağınız ve bütçeniz bu planın parçası. Böylece süreç bittiğinde de bıraktığınız bir diyet değil, sürdürdüğünüz bir alışkanlık kalıyor.',
+  },
+  en: {
+    title: 'Not a diet sheet: a way of eating that’s yours.',
+    body: 'Most diets ask you to fit your life around the plan. I do the opposite and build the plan around your life. The food you love, your busy days, your kitchen and your budget are all part of it. So when our work together ends, you’re left with a habit you keep, not a diet you quit.',
+  },
+}[lang];
+---
+<section class="approach section">
+  <div class="wrap grid">
+    <div>
+      <h2>{copy.title}</h2>
+      <p class="lead">{copy.body}</p>
+    </div>
+    <ul class="principles">
+      {principles.map((p) => (
+        <li>
+          <h3>{p.title[lang]}</h3>
+          <p>{p.body[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .approach { background: var(--kaymak); border-block: 1px solid var(--line); }
+  .grid { display: grid; gap: var(--space-5); }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; } }
+  h2 { font-size: var(--step-4); margin-bottom: var(--space-3); max-width: 16ch; }
+  .principles { list-style: none; padding: 0; }
+  .principles li { padding-block: var(--space-3); border-top: 1px solid var(--line); }
+  .principles li:last-child { border-bottom: 1px solid var(--line); }
+  h3 { font-size: var(--step-3); color: var(--yaprak); }
+  .principles p { margin-top: 0.4rem; color: var(--zeytin-80); max-width: 32rem; }
+</style>

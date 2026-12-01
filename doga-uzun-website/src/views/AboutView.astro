@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import Photo from '../components/Photo.astro';
+import { photos } from '../data/photos';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { services } from '../data/content';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const copy = {
+  tr: {
+    title: 'Merhaba, ben Doğa.',
+    meta: 'Hakkımda',
+    description: 'Diyetisyen Doğa Uzun: Lokman Hekim Üniversitesi Beslenme ve Diyetetik mezunu. Ankara’da ve online, yasaksız ve kişiye özel beslenme danışmanlığı.',
+    intro: [
+      'Lokman Hekim Üniversitesi Beslenme ve Diyetetik bölümünden mezun oldum. Bu mesleği seçmemin sebebi basit: Yemek, hayatımızın en keyifli parçalarından biri ve sağlıklı beslenmenin bu keyfi elimizden alması gerekmiyor.',
+      'Danışanlarımla çalışırken hazır listelerden değil, onların hayatından yola çıkıyorum. Kan tahlilleri, iş ya da okul saatleri, mutfakta ne kadar vakit geçirebildikleri, sevdikleri yemekler ve bütçeleri: Hepsi planın bir parçası. Böylece ortaya çıkan düzen, bir süre katlanılan bir diyet değil, yıllarca sürdürülebilen bir alışkanlık oluyor.',
+      'Ankara’daki kliniğimde yüz yüze, Türkiye’nin ve dünyanın her yerinden de online olarak danışanlarımla çalışıyorum.',
+    ],
+    quote: 'Bedeninize iyi baktığınız her gün, gelecekteki enerjinize ve sağlığınıza yaptığınız değerli bir yatırımdır.',
+    beliefTitle: 'İnandığım şeyler',
+    beliefs: [
+      ['Yasaklar değil, dengeler.', 'Hiçbir yiyecek tek başına “kötü” değil. Ne kadar, ne sıklıkla ve neyle birlikte yediğimiz belirleyici.'],
+      ['Tartı tek gösterge değil.', 'Enerji, uyku, sindirim, tahlil değerleri ve kendinizi nasıl hissettiğiniz en az kilo kadar önemli.'],
+      ['Bilim ve sağduyu birlikte.', 'Güncel bilimsel kanıtlara dayanan, ama mutfağınızda gerçekten uygulanabilir öneriler.'],
+      ['Yargı yok.', 'Planın dışına çıkılan günler sürecin doğal bir parçası. Önemli olan bir sonraki öğün.'],
+    ],
+    eduTitle: 'Eğitim',
+    areasTitle: 'Çalışma alanlarım',
+  },
+  en: {
+    title: 'Hello, I’m Doğa.',
+    meta: 'About',
+    description: 'Dietitian Doğa Uzun, Nutrition and Dietetics graduate of Lokman Hekim University. Personal nutrition counselling with no forbidden foods, in Ankara and online.',
+    intro: [
+      'I graduated in Nutrition and Dietetics from Lokman Hekim University. My reason for choosing this profession is simple: food is one of the great pleasures of life, and eating healthily shouldn’t take that pleasure away.',
+      'When I work with clients, I start from their lives rather than from a ready-made list. Blood tests, work or school hours, how much time they have to cook, the food they love and their budget are all part of the plan. What we build isn’t a diet you put up with for a while, but a habit you can keep for years.',
+      'I see clients in person at my clinic in Ankara, and online from anywhere in Turkey and around the world.',
+    ],
+    quote: 'Every day you take good care of your body is a valuable investment in your future energy and health.',
+    beliefTitle: 'What I believe',
+    beliefs: [
+      ['Balance, not bans.', 'No single food is “bad” on its own. How much, how often and with what are what matter.'],
+      ['The scale isn’t the only measure.', 'Energy, sleep, digestion, test results and how you feel matter just as much as weight.'],
+      ['Science and common sense.', 'Advice based on current scientific evidence, that actually works in your kitchen.'],
+      ['No judgement.', 'Off-plan days are a natural part of the process. What matters is the next meal.'],
+    ],
+    eduTitle: 'Education',
+    areasTitle: 'Areas of work',
+  },
+}[lang];
+---
+<Base lang={lang} title={copy.meta} description={copy.description} alternate={path('about', lang === 'tr' ? 'en' : 'tr')}>
+  <section class="about-hero">
+    <div class="wrap grid">
+      <div class="text">
+        <h1>{copy.title}</h1>
+        {copy.intro.map((p, i) => <p class:list={{ lead: i === 0 }}>{p}</p>)}
+        <dl class="edu">
+          <dt>{copy.eduTitle}</dt>
+          <dd>{site.education[lang]}</dd>
+        </dl>
+      </div>
+      <Portrait photo={photos.portrait} lang={lang} eager class="about-portrait" sizes="(min-width: 900px) 26rem, 90vw" />
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <div class="wrap quote-grid">
+      <figure>
+        <blockquote><p>{copy.quote}</p></blockquote>
+        <figcaption>Dyt. Doğa Uzun</figcaption>
+      </figure>
+      <Photo photo={photos.artwall} lang={lang} sizes="(min-width: 900px) 32vw, 90vw" ratio="5 / 4" reveal class="quote-photo" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap beliefs-grid">
+      <h2>{copy.beliefTitle}</h2>
+      <ul class="beliefs">
+        {copy.beliefs.map(([title, body]) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section areas">
+    <div class="wrap">
+      <h2>{copy.areasTitle}</h2>
+      <ul>
+        {services.map((s) => (
+          <li>
+            <a href={`${path('services', lang)}#${s.id}`}>
+              <Icon name={s.icon} size={24} />
+              {s.title[lang]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .about-hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) var(--space-6); }
+  .grid { display: grid; gap: var(--space-5); align-items: start; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1.2fr 0.8fr; gap: var(--space-6); } }
+  h1 { font-size: var(--step-5); margin-bottom: var(--space-4); }
+  .text p + p { margin-top: var(--space-2); }
+  .text p:not(.lead) { color: var(--zeytin-80); max-width: 38rem; }
+  .edu { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  .edu dt { font-size: var(--step--1); font-weight: 600; color: var(--yaprak); }
+  .edu dd { margin: 0.25rem 0 0; font-family: var(--font-display); font-size: var(--step-1); }
+  .grid :global(.about-portrait) { width: min(100%, 26rem); justify-self: center; }
+  @media (min-width: 900px) { .grid :global(.about-portrait) { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
+
+  .quote-band { background: var(--fistik); padding-block: var(--space-6); }
+  .quote-grid { display: grid; gap: var(--space-5); align-items: center; }
+  @media (min-width: 900px) { .quote-grid { grid-template-columns: 1.2fr 0.8fr; } }
+  .quote-grid :global(.quote-photo) { border-radius: var(--radius-m); }
+  blockquote p {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.15;
+    max-width: 22ch;
+  }
+  figcaption { margin-top: var(--space-3); font-weight: 600; color: var(--yaprak); }
+
+  .beliefs-grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .beliefs-grid { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-6); } }
+  .beliefs-grid h2, .areas h2 { font-size: var(--step-4); }
+  .beliefs { list-style: none; padding: 0; display: grid; gap: var(--space-4) var(--space-5); }
+  @media (min-width: 640px) { .beliefs { grid-template-columns: 1fr 1fr; } }
+  .beliefs h3 { font-size: var(--step-2); color: var(--yaprak); margin-bottom: 0.4rem; }
+  .beliefs p { color: var(--zeytin-80); }
+
+  .areas { background: var(--kaymak); border-top: 1px solid var(--line); }
+  .areas ul { list-style: none; padding: 0; margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .areas a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--ayran);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  }
+  .areas a:hover { background: var(--yaprak-soft); border-color: var(--yaprak); }
+  .areas a :global(svg) { color: var(--yaprak); }
+</style>

@@ -1,0 +1,46 @@
+---
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../config/site';
+import { useT, type Lang } from '../i18n/ui';
+import { bookCta } from '../lib/cta';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const copy = {
+  tr: { title: 'İlk adım, birbirimizi tanıdığımız kısa bir ön görüşme.', body: 'Hedeflerinizi konuşalım, size uygun yolu birlikte seçelim. Ankara’daki kliniğimde ya da görüntülü olarak.' },
+  en: { title: 'The first step is a short call to get to know each other.', body: 'Let’s talk about your goals and choose the right path together, at my clinic in Ankara or by video.' },
+}[lang];
+---
+<section class="cta-band">
+  <div class="wrap inner">
+    <div>
+      <h2>{copy.title}</h2>
+      <p>{copy.body}</p>
+      <div class="actions">
+        <a class="btn btn--light" href={bookCta(lang).href}>{bookCta(lang).label}</a>
+        {wa ? (
+          <a class="alt" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />{t('cta.whatsapp')}</a>
+        ) : (
+          <a class="alt" href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener"><Icon name="instagram" size={20} />@{site.instagram}</a>
+        )}
+      </div>
+    </div>
+    <Art name="pomegranate" class="cta-art" strokeWidth={1.4} />
+  </div>
+</section>
+
+<style>
+  .cta-band { background: var(--sumak); color: #fff; padding-block: var(--space-6); overflow: clip; }
+  .inner { display: grid; gap: var(--space-4); align-items: center; }
+  @media (min-width: 800px) { .inner { grid-template-columns: 1fr auto; } }
+  h2 { font-size: var(--step-4); max-width: 18ch; }
+  p { margin-top: var(--space-2); max-width: 34rem; color: #f6e3e5; font-size: var(--step-1); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+  .alt { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 600; text-underline-offset: 0.25em; }
+  .alt:hover { color: var(--ayva-soft); }
+  .cta-band :global(.cta-art) { width: clamp(8rem, 18vw, 14rem); color: #c9707c; justify-self: end; }
+  @media (max-width: 799px) { .cta-band :global(.cta-art) { display: none; } }
+</style>

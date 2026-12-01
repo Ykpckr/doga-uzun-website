@@ -1,0 +1,323 @@
+---
+/**
+ * "Where should I start?" guide: three questions → a recommended starting service,
+ * personalised next steps, and a booking link that pre-fills the contact form.
+ * Starts from the visitor's problem, in plain language.
+ */
+import Icon from './Icon.astro';
+import { services } from '../data/content';
+import { bookCta } from '../lib/cta';
+import { whatsappLink } from '../config/site';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const copy = {
+  tr: {
+    title: 'Nereden başlamalıyım?',
+    lead: 'Üç kısa soruyla size en uygun başlangıcı birlikte bulalım. Yanıtlarınız hiçbir yere gönderilmez.',
+    progress: (n: number) => `Soru ${n} / 3`,
+    back: 'Geri',
+    restart: 'Baştan başla',
+    q1: 'Sizi en çok ne düşündürüyor?',
+    goals: [
+      ['kilo-yonetimi', 'Kilo verip geri alıyorum, kalıcı bir düzen istiyorum'],
+      ['fonksiyonel-beslenme', 'Şişkinlik, yorgunluk ya da tatlı krizleri yaşıyorum'],
+      ['hastaliklarda-beslenme', 'Tanı konmuş bir durumum var: insülin direnci, tiroid, PCOS…'],
+      ['gebelik-emzirme', 'Hamileyim, emziriyorum ya da gebelik planlıyorum'],
+      ['sporcu-beslenmesi', 'Spor yapıyorum, performansımı artırmak istiyorum'],
+      ['genel', 'Sadece daha dengeli beslenmek istiyorum'],
+    ],
+    q2: 'Nasıl görüşmek istersiniz?',
+    wheres: [
+      ['klinik', 'Ankara’daki klinikte'],
+      ['online', 'Online, görüntülü'],
+    ],
+    q3: 'Son altı ay içinde kan tahlili yaptırdınız mı?',
+    labs: [
+      ['evet', 'Evet'],
+      ['hayir', 'Hayır'],
+      ['emin-degil', 'Emin değilim'],
+    ],
+    resultLabel: 'Size uygun başlangıç',
+    generalTitle: 'Dengeli beslenmeye ilk adım',
+    generalText: 'Belirli bir sorun olmadan da daha iyi beslenmek için harika bir zaman. Alışkanlıklarınıza göre sade ve sürdürülebilir bir düzen kuruyoruz.',
+    notes: {
+      klinik: 'Ankara’daki klinikte, Tanita vücut analiziyle başlıyoruz.',
+      online: 'Görüşmelerimiz görüntülü ilerliyor; Türkiye’nin ve dünyanın her yerinden katılabilirsiniz.',
+      evet: 'Tahlillerinizi görüşmeye getirin ya da önceden gönderin.',
+      hayir: 'Sorun değil: ilk görüşmede hangi değerlere bakmamız gerektiğini birlikte belirliyoruz.',
+      'emin-degil': 'Sorun değil: ilk görüşmede hangi değerlere bakmamız gerektiğini birlikte belirliyoruz.',
+      'hastaliklarda-beslenme': 'Kullandığınız ilaçların listesini de hazırlayın; planı doktorunuzun tedavisiyle uyumlu kuruyoruz.',
+      'gebelik-emzirme': 'Doktorunuzun takibiyle birlikte, dönemin ihtiyaçlarına göre ilerliyoruz.',
+    } as Record<string, string>,
+    details: 'Bu hizmeti incele',
+    prep: 'Görüşmeye nasıl hazırlanırım?',
+  },
+  en: {
+    title: 'Where should I start?',
+    lead: 'Three short questions to find the right starting point together. Your answers aren’t sent anywhere.',
+    progress: (n: number) => `Question ${n} of 3`,
+    back: 'Back',
+    restart: 'Start again',
+    q1: 'What’s on your mind most?',
+    goals: [
+      ['kilo-yonetimi', 'I lose weight and put it back on; I want something that lasts'],
+      ['fonksiyonel-beslenme', 'I have bloating, fatigue or sugar cravings'],
+      ['hastaliklarda-beslenme', 'I have a diagnosed condition: insulin resistance, thyroid, PCOS…'],
+      ['gebelik-emzirme', 'I’m pregnant, breastfeeding or planning a pregnancy'],
+      ['sporcu-beslenmesi', 'I train and want to improve my performance'],
+      ['genel', 'I simply want to eat in a more balanced way'],
+    ],
+    q2: 'How would you like to meet?',
+    wheres: [
+      ['klinik', 'At the clinic in Ankara'],
+      ['online', 'Online, by video'],
+    ],
+    q3: 'Have you had blood tests in the last six months?',
+    labs: [
+      ['evet', 'Yes'],
+      ['hayir', 'No'],
+      ['emin-degil', 'Not sure'],
+    ],
+    resultLabel: 'Your starting point',
+    generalTitle: 'A first step towards balanced eating',
+    generalText: 'You don’t need a specific problem to start eating better. We build a simple, sustainable routine around your habits.',
+    notes: {
+      klinik: 'We start at the clinic in Ankara with a Tanita body composition analysis.',
+      online: 'Sessions run by video call, so you can join from anywhere in Turkey or abroad.',
+      evet: 'Bring your results to the session or send them beforehand.',
+      hayir: 'That’s fine: in the first session we decide together which values to check.',
+      'emin-degil': 'That’s fine: in the first session we decide together which values to check.',
+      'hastaliklarda-beslenme': 'Have a list of your medication ready too; the plan is built to work alongside your doctor’s treatment.',
+      'gebelik-emzirme': 'We work alongside your doctor’s care, following the needs of each stage.',
+    } as Record<string, string>,
+    details: 'See this service',
+    prep: 'How do I prepare for the session?',
+  },
+}[lang];
+
+const data = {
+  services: Object.fromEntries(services.map((s) => [s.id, { title: s.title[lang], short: s.short[lang] }])),
+  general: { title: copy.generalTitle, short: copy.generalText },
+  notes: copy.notes,
+  servicesHref: path('services', lang),
+  book: bookCta(lang),
+};
+const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const steps = [
+  { name: 'konu', legend: copy.q1, options: copy.goals },
+  { name: 'nerede', legend: copy.q2, options: copy.wheres },
+  { name: 'tahlil', legend: copy.q3, options: copy.labs },
+];
+---
+<section class="guide section" id="baslangic" aria-labelledby="guide-title">
+  <div class="wrap">
+    <div class="panel" data-guide data-json={JSON.stringify(data)}>
+      <div class="head">
+        <h2 id="guide-title">{copy.title}</h2>
+        <p class="lead">{copy.lead}</p>
+      </div>
+
+      <form class="body" data-form novalidate>
+        <div class="bar" aria-hidden="true"><span data-bar></span></div>
+        <p class="progress" data-progress aria-live="polite">{copy.progress(1)}</p>
+        {steps.map((s, i) => (
+          <fieldset class="step" data-step={i} hidden={i !== 0}>
+            <legend tabindex="-1">{s.legend}</legend>
+            <div class:list={['options', { wide: i === 0 }]}>
+              {s.options.map(([value, label]) => (
+                <label class="option">
+                  <input type="radio" name={s.name} value={value} />
+                  <span>{label}</span>
+                  <Icon name="arrow" size={18} class="go" />
+                </label>
+              ))}
+            </div>
+            <div class="nav">
+              {i > 0 && <button type="button" class="back" data-back><Icon name="arrow" size={18} class="flip" />{copy.back}</button>}
+              <button type="submit" class="next">{lang === 'tr' ? 'İleri' : 'Next'}<Icon name="arrow" size={18} /></button>
+            </div>
+          </fieldset>
+        ))}
+
+        <div class="result" data-result hidden tabindex="-1">
+          <p class="r-label">{copy.resultLabel}</p>
+          <h3 data-r-title></h3>
+          <p class="r-short" data-r-short></p>
+          <ul class="r-notes" data-r-notes></ul>
+          <div class="r-actions">
+            <a class="btn" href={data.book.href} data-r-book>{data.book.label}</a>
+            {wa && <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" />{lang === 'tr' ? 'WhatsApp’tan yaz' : 'Message on WhatsApp'}</a>}
+            <a class="text-link" href={data.servicesHref} data-r-details>{copy.details}</a>
+            <a class="text-link" href="#prep-title">{copy.prep}</a>
+          </div>
+          <button type="button" class="back" data-restart>{copy.restart}</button>
+        </div>
+      </form>
+
+      <noscript>
+        <p><a class="text-link" href={data.servicesHref}>{copy.details}</a></p>
+      </noscript>
+    </div>
+  </div>
+</section>
+
+<style>
+  .guide { padding-top: 0; }
+  .panel {
+    display: grid;
+    gap: var(--space-4);
+    padding: clamp(1.5rem, 0.5rem + 4vw, 4rem);
+    border-radius: var(--radius-l);
+    background: var(--fistik);
+  }
+  @media (min-width: 960px) { .panel { grid-template-columns: 0.75fr 1.25fr; gap: var(--space-6); align-items: start; } }
+  h2 { font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.4rem); max-width: 11ch; }
+  .lead { margin-top: var(--space-2); color: var(--zeytin); }
+
+  .bar { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--zeytin) 15%, transparent); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: calc(var(--p, 1) / 3 * 100%); background: var(--sumak); border-radius: 4px; transition: width var(--dur-slow) var(--ease-out); }
+  .progress { margin-top: 0.6rem; font-size: var(--step--1); font-weight: 600; color: var(--zeytin-80); font-variant-numeric: tabular-nums; }
+
+  .step { border: 0; padding: 0; margin: var(--space-2) 0 0; min-width: 0; }
+  legend { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.15; margin-bottom: var(--space-3); outline: none; padding: 0; }
+  .options { display: grid; gap: 0.6rem; }
+  @media (min-width: 640px) { .options.wide { grid-template-columns: 1fr 1fr; } }
+  .option { position: relative; display: block; cursor: pointer; }
+  .option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .option span {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    height: 100%;
+    padding: 0.8rem 3rem 0.8rem 1.1rem;
+    border-radius: var(--radius-m);
+    background: var(--kaymak);
+    border: 1.5px solid transparent;
+    font-weight: 550;
+    line-height: 1.35;
+    transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  }
+  .option :global(.go) { position: absolute; right: 1rem; top: 50%; translate: 0 -50%; color: var(--sumak); opacity: 0; transition: opacity var(--dur-fast) ease, transform var(--dur-med) var(--ease-out); }
+  .option:hover span { border-color: var(--zeytin); }
+  .option:hover :global(.go) { opacity: 1; transform: translateX(3px); }
+  .option input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .option input:checked + span { background: var(--zeytin); color: var(--ayran); transform: scale(0.99); }
+  .option input:checked ~ :global(.go) { opacity: 1; color: var(--fistik); }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+  .next {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin-left: auto;
+    padding: 0.5rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--zeytin);
+    font-weight: 600;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .next:hover { background: var(--zeytin); color: var(--ayran); }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin-top: var(--space-2);
+    font-weight: 600;
+    color: var(--zeytin-80);
+  }
+  .back:hover { color: var(--sumak); }
+  .back :global(.flip) { transform: scaleX(-1); }
+
+  .result { outline: none; margin-top: var(--space-2); }
+  .r-label { font-size: var(--step--1); font-weight: 600; color: var(--sumak-deep); }
+  .result h3 { font-size: var(--step-3); margin-top: 0.3rem; }
+  .r-short { margin-top: var(--space-2); max-width: 36rem; }
+  .r-notes { list-style: none; padding: 0; margin-top: var(--space-3); display: grid; gap: 0.5rem; }
+  .r-notes li { display: flex; gap: 0.6rem; padding: 0.75rem 1rem; border-radius: var(--radius-m); background: var(--kaymak); }
+  .r-notes li::before { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.55rem; border-radius: 50%; background: var(--yaprak); }
+  .r-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .step:not([hidden]), .result:not([hidden]) { animation: step-in 480ms var(--ease-out); }
+  }
+  @keyframes step-in { from { opacity: 0; transform: translateX(16px); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-guide]').forEach((root) => {
+    const data = JSON.parse(root.dataset.json!);
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const steps = [...root.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const progress = root.querySelector<HTMLElement>('[data-progress]')!;
+    const progressText = progress.textContent!;
+    let current = 0;
+    let timer: number | undefined;
+
+    const show = (i: number, focus = true) => {
+      current = i;
+      steps.forEach((s, j) => (s.hidden = j !== i));
+      result.hidden = i < steps.length;
+      progress.hidden = i >= steps.length;
+      bar.style.setProperty('--p', String(Math.min(i + 1, steps.length)));
+      if (i < steps.length) {
+        progress.textContent = progressText.replace(/1/, String(i + 1));
+        if (focus) steps[i].querySelector<HTMLElement>('legend')?.focus({ preventScroll: true });
+      } else {
+        renderResult();
+        if (focus) result.focus({ preventScroll: true });
+      }
+    };
+
+    const value = (name: string) => (form.elements.namedItem(name) as RadioNodeList).value;
+
+    const renderResult = () => {
+      const konu = value('konu');
+      const nerede = value('nerede');
+      const tahlil = value('tahlil');
+      const svc = konu === 'genel' ? data.general : data.services[konu];
+      root.querySelector('[data-r-title]')!.textContent = svc.title;
+      root.querySelector('[data-r-short]')!.textContent = svc.short;
+      const notes = [data.notes[nerede], data.notes[tahlil], data.notes[konu]].filter(Boolean);
+      const list = root.querySelector('[data-r-notes]')!;
+      list.replaceChildren(...notes.map((n: string) => Object.assign(document.createElement('li'), { textContent: n })));
+      // Carry the answers into the contact form.
+      const book = root.querySelector<HTMLAnchorElement>('[data-r-book]')!;
+      const url = new URL(data.book.href, location.origin);
+      if (konu !== 'genel') url.searchParams.set('konu', konu);
+      url.searchParams.set('nerede', nerede);
+      url.searchParams.set('tahlil', tahlil);
+      book.href = url.pathname + url.search + url.hash;
+      const details = root.querySelector<HTMLAnchorElement>('[data-r-details]')!;
+      details.href = konu === 'genel' ? data.servicesHref : `${data.servicesHref}#${konu}`;
+    };
+
+    // Auto-advance only for pointer selections; arrow keys move between options without jumping ahead.
+    let viaPointer = false;
+    form.addEventListener('pointerdown', () => (viaPointer = true));
+    form.addEventListener('keydown', () => (viaPointer = false));
+    form.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      const idx = steps.findIndex((s) => s.contains(input));
+      if (idx !== current || !viaPointer) return;
+      window.clearTimeout(timer);
+      // Brief pause so the selection is visible before moving on.
+      timer = window.setTimeout(() => show(idx + 1), 260);
+    });
+    // "Next" button / Enter key: advance once the current question has an answer.
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const step = steps[current];
+      if (step && step.querySelector('input:checked')) show(current + 1);
+      else step?.querySelector<HTMLInputElement>('input')?.focus();
+    });
+    root.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show(current - 1)));
+    root.querySelector('[data-restart]')!.addEventListener('click', () => { form.reset(); show(0); });
+  });
+</script>

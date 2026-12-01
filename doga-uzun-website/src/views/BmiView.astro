@@ -1,0 +1,285 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  tr: {
+    title: 'Beden kitle indeksi hesaplama',
+    meta: 'BKİ hesaplama',
+    lead: 'Boyunuzu ve kilonuzu girin; BKİ’nizi ve boyunuza göre sağlıklı kilo aralığını hemen görün. Bilgileriniz hiçbir yere gönderilmez.',
+    description: 'Beden kitle indeksinizi (BKİ) hesaplayın ve boyunuza göre sağlıklı kilo aralığınızı öğrenin. Diyetisyen Doğa Uzun’dan ücretsiz BKİ hesaplama aracı.',
+    height: 'Boy', heightUnit: 'cm', weight: 'Kilo', weightUnit: 'kg', age: 'Yaş', optional: 'isteğe bağlı',
+    calc: 'Hesapla',
+    yourBmi: 'BKİ’niz',
+    range: 'Boyunuz için sağlıklı kilo aralığı',
+    talk: 'Sonucu Doğa ile konuş',
+    placeholder: 'Sonucunuz burada görünecek.',
+    errHeight: 'Boyunuzu 120 ile 230 cm arasında girin.',
+    errWeight: 'Kilonuzu 30 ile 300 kg arasında girin.',
+    errAge: 'Yaşınızı 2 ile 120 arasında girin.',
+    under18: '18 yaşın altındaysanız BKİ, yaşa ve cinsiyete göre büyüme eğrileriyle değerlendirilir. Bu sonucu bir uzmanla birlikte yorumlayın.',
+    cats: [
+      { max: 18.5, name: 'Normalin altında', text: 'Kilonuz boyunuza göre önerilen aralığın altında. Yeterli enerji ve besin ögesi aldığınızdan emin olmak için bir değerlendirme faydalı olabilir.' },
+      { max: 25, name: 'Normal aralıkta', text: 'Kilonuz boyunuza göre önerilen aralıkta. Beslenme düzeniniz ve enerjiniz de yerindeyse harika; amaç bu dengeyi korumak.' },
+      { max: 30, name: 'Normalin üzerinde', text: 'Kilonuz önerilen aralığın biraz üzerinde. Küçük ve sürdürülebilir değişiklikler bu tabloyu değiştirmek için çoğu zaman yeterli.' },
+      { max: Infinity, name: 'Yüksek', text: 'BKİ’niz yüksek aralıkta. Sağlığınızı destekleyecek, aç bırakmayan ve size özel bir planla ilerlemek en doğrusu.' },
+    ],
+    aboutTitle: 'BKİ neyi anlatır, neyi anlatmaz?',
+    about: [
+      'BKİ, kilonuzun boyunuza oranını gösteren basit bir ölçü: kilo (kg) ÷ boy² (m). Dünya Sağlık Örgütü yetişkinler için 18,5 ile 24,9 arasını normal kabul eder.',
+      'Ancak BKİ; kas ve yağ oranını, yağın vücuttaki dağılımını, yaşı ve cinsiyeti hesaba katmaz. Kaslı bir sporcunun BKİ’si yüksek, kas kütlesi düşük birinin ise normal çıkabilir.',
+      'Bu yüzden BKİ’yi bir başlangıç noktası olarak görün. İlk görüşmede bel çevresi, vücut kompozisyonu ve tahlil değerlerinizle birlikte çok daha net bir tablo çiziyoruz.',
+    ],
+    scale: ['Normalin altında', 'Normal', 'Normalin üzerinde', 'Yüksek'],
+  },
+  en: {
+    title: 'Body mass index calculator',
+    meta: 'BMI calculator',
+    lead: 'Enter your height and weight to see your BMI and the healthy weight range for your height. Nothing you enter is sent anywhere.',
+    description: 'Calculate your body mass index (BMI) and find the healthy weight range for your height. A free BMI calculator from dietitian Doğa Uzun.',
+    height: 'Height', heightUnit: 'cm', weight: 'Weight', weightUnit: 'kg', age: 'Age', optional: 'optional',
+    calc: 'Calculate',
+    yourBmi: 'Your BMI',
+    range: 'Healthy weight range for your height',
+    talk: 'Talk this through with Doğa',
+    placeholder: 'Your result will appear here.',
+    errHeight: 'Enter a height between 120 and 230 cm.',
+    errWeight: 'Enter a weight between 30 and 300 kg.',
+    errAge: 'Enter an age between 2 and 120.',
+    under18: 'If you are under 18, BMI is assessed with growth charts for your age and sex. Please read this result with a professional.',
+    cats: [
+      { max: 18.5, name: 'Below the healthy range', text: 'Your weight is below the recommended range for your height. An assessment can help make sure you’re getting enough energy and nutrients.' },
+      { max: 25, name: 'In the healthy range', text: 'Your weight is in the recommended range for your height. If your eating habits and energy feel right too, the aim is to keep that balance.' },
+      { max: 30, name: 'Above the healthy range', text: 'Your weight is a little above the recommended range. Small, sustainable changes are often enough to shift this.' },
+      { max: Infinity, name: 'High', text: 'Your BMI is in the high range. The best way forward is a personal plan that supports your health without leaving you hungry.' },
+    ],
+    aboutTitle: 'What BMI does and doesn’t tell you',
+    about: [
+      'BMI is a simple measure of your weight relative to your height: weight (kg) ÷ height² (m). The World Health Organization considers 18.5 to 24.9 the healthy range for adults.',
+      'But BMI doesn’t account for muscle versus fat, where fat is stored, age or sex. A muscular athlete can have a high BMI, while someone with low muscle mass can fall in the healthy range.',
+      'So treat BMI as a starting point. In a first session, we build a much clearer picture with your waist measurement, body composition and test results.',
+    ],
+    scale: ['Below', 'Healthy', 'Above', 'High'],
+  },
+}[lang];
+const contactHref = path('contact', lang);
+---
+<Base lang={lang} title={copy.meta} description={copy.description} alternate={path('bmi', lang === 'tr' ? 'en' : 'tr')}>
+  <PageHead title={copy.title} lead={copy.lead} />
+
+  <section class="tool-section">
+    <div class="wrap tool" data-bmi data-lang={lang} data-cats={JSON.stringify(copy.cats.map((c) => ({ ...c, max: c.max === Infinity ? 999 : c.max })))} data-contact={contactHref}>
+      <form class="form" novalidate data-form>
+        <div class="field">
+          <label for="bmi-height">{copy.height} <span class="unit">({copy.heightUnit})</span></label>
+          <input id="bmi-height" name="height" type="number" inputmode="decimal" min="120" max="230" step="0.5" required autocomplete="off" aria-describedby="bmi-height-err" />
+          <p class="err" id="bmi-height-err" data-err-for="height" hidden>{copy.errHeight}</p>
+        </div>
+        <div class="field">
+          <label for="bmi-weight">{copy.weight} <span class="unit">({copy.weightUnit})</span></label>
+          <input id="bmi-weight" name="weight" type="number" inputmode="decimal" min="30" max="300" step="0.1" required autocomplete="off" aria-describedby="bmi-weight-err" />
+          <p class="err" id="bmi-weight-err" data-err-for="weight" hidden>{copy.errWeight}</p>
+        </div>
+        <div class="field">
+          <label for="bmi-age">{copy.age} <span class="unit">({copy.optional})</span></label>
+          <input id="bmi-age" name="age" type="number" inputmode="numeric" min="2" max="120" step="1" autocomplete="off" aria-describedby="bmi-age-err" />
+          <p class="err" id="bmi-age-err" data-err-for="age" hidden>{copy.errAge}</p>
+        </div>
+        <button class="btn" type="submit">{copy.calc}</button>
+      </form>
+
+      <div class="result" data-result aria-live="polite" aria-atomic="true">
+        <p class="placeholder" data-placeholder>{copy.placeholder}</p>
+        <div class="filled" data-filled hidden>
+          <p class="label">{copy.yourBmi}</p>
+          <p class="value"><span data-value>–</span></p>
+          <p class="cat" data-cat></p>
+          <div class="scale" aria-hidden="true">
+            <div class="zones">
+              <span style="--w:14%" class="z1"></span>
+              <span style="--w:26%" class="z2"></span>
+              <span style="--w:20%" class="z3"></span>
+              <span style="--w:40%" class="z4"></span>
+            </div>
+            <span class="marker" data-marker></span>
+            <div class="ticks"><span style="left:14%">18,5</span><span style="left:40%">25</span><span style="left:60%">30</span></div>
+            <div class="scale-labels">{copy.scale.map((s) => <span>{s}</span>)}</div>
+          </div>
+          <p class="text" data-text></p>
+          <p class="range"><span>{copy.range}</span> <strong data-range></strong></p>
+          <p class="under18" data-under18 hidden>{copy.under18}</p>
+          <a class="btn btn--ghost" href={contactHref} data-talk>{copy.talk}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about">
+    <div class="wrap about-grid">
+      <h2>{copy.aboutTitle}</h2>
+      <div>{copy.about.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .tool-section { padding-bottom: var(--space-6); }
+  .tool { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .tool { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-5); align-items: start; } }
+  .form {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-l);
+    background: var(--kaymak);
+    border: 1px solid var(--line);
+  }
+  .field { display: grid; gap: 0.4rem; }
+  label { font-weight: 600; }
+  .unit { font-weight: 400; color: var(--zeytin-60); }
+  input {
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-m);
+    border: 1.5px solid var(--zeytin-60);
+    background: #fff;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  }
+  input:focus { outline: none; border-color: var(--yaprak); box-shadow: 0 0 0 3px var(--yaprak-soft); }
+  input[aria-invalid='true'] { border-color: var(--sumak); }
+  .err { color: var(--sumak); font-size: var(--step--1); font-weight: 600; }
+
+  .result {
+    min-height: 22rem;
+    padding: var(--space-4);
+    border-radius: var(--radius-l);
+    background: var(--fistik);
+    display: grid;
+    align-content: center;
+  }
+  .placeholder { font-family: var(--font-display); font-size: var(--step-2); color: var(--zeytin-80); text-align: center; }
+  .filled { display: grid; gap: var(--space-2); justify-items: start; }
+  .label { font-weight: 600; }
+  .value { font-family: var(--font-display); font-size: clamp(3.5rem, 2rem + 6vw, 6rem); line-height: 0.95; font-variant-numeric: tabular-nums; }
+  .cat { font-family: var(--font-display); font-size: var(--step-2); color: var(--sumak-deep); }
+  .scale { position: relative; width: 100%; margin-block: var(--space-3) var(--space-2); }
+  .zones { display: flex; height: 0.9rem; border-radius: var(--radius-pill); overflow: hidden; gap: 2px; }
+  .zones span { width: var(--w); }
+  .z1 { background: var(--ayva-soft); }
+  .z2 { background: var(--yaprak); }
+  .z3 { background: var(--ayva); }
+  .z4 { background: var(--sumak); }
+  .marker {
+    position: absolute;
+    top: -0.45rem;
+    left: 0;
+    width: 1.8rem;
+    height: 1.8rem;
+    margin-left: -0.9rem;
+    border-radius: 50%;
+    background: var(--kaymak);
+    border: 3px solid var(--zeytin);
+    box-shadow: 0 2px 6px rgb(30 43 34 / 0.25);
+    transform: translateX(var(--x, 0px));
+    transition: transform 900ms var(--ease-spring);
+  }
+  .ticks { position: relative; height: 1.5rem; margin-top: 0.35rem; font-size: 0.8rem; color: var(--zeytin-80); font-variant-numeric: tabular-nums; }
+  .ticks span { position: absolute; translate: -50% 0; }
+  .scale-labels { display: grid; grid-template-columns: 14fr 26fr 20fr 40fr; font-size: 0.78rem; color: var(--zeytin-80); gap: 2px; }
+  @media (max-width: 599px) { .scale-labels { display: none; } }
+  .text { max-width: 36rem; }
+  .range { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+  .range strong { font-variant-numeric: tabular-nums; }
+  .under18 { padding: var(--space-2); border-radius: var(--radius-m); background: var(--kaymak); font-size: var(--step--1); }
+  .filled .btn { margin-top: var(--space-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .filled:not([hidden]) .value { animation: pop 500ms var(--ease-spring); }
+  }
+  @keyframes pop { from { transform: scale(0.9); opacity: 0.4; } }
+
+  .about { background: var(--kaymak); border-top: 1px solid var(--line); }
+  .about-grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .about-grid { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-6); } }
+  .about h2 { font-size: var(--step-4); max-width: 14ch; }
+  .about p { max-width: 38rem; color: var(--zeytin-80); }
+  .about p + p { margin-top: var(--space-2); }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-bmi]');
+  if (root) {
+    const lang = root.dataset.lang!;
+    const cats: { max: number; name: string; text: string }[] = JSON.parse(root.dataset.cats!);
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const fields = {
+      height: form.elements.namedItem('height') as HTMLInputElement,
+      weight: form.elements.namedItem('weight') as HTMLInputElement,
+      age: form.elements.namedItem('age') as HTMLInputElement,
+    };
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const fmt = (n: number, d = 1) => n.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const num = (el: HTMLInputElement) => parseFloat(el.value.replace(',', '.'));
+    let started = false;
+
+    const check = (name: keyof typeof fields, show: boolean) => {
+      const el = fields[name];
+      const v = num(el);
+      const optional = name === 'age' && el.value.trim() === '';
+      const ok = optional || (!Number.isNaN(v) && v >= Number(el.min) && v <= Number(el.max));
+      if (show) {
+        el.setAttribute('aria-invalid', String(!ok));
+        root.querySelector<HTMLElement>(`[data-err-for="${name}"]`)!.hidden = ok;
+      }
+      return ok;
+    };
+
+    const compute = (showErrors: boolean) => {
+      const okH = check('height', showErrors);
+      const okW = check('weight', showErrors);
+      const okA = check('age', showErrors);
+      if (!(okH && okW && okA)) return false;
+      const h = num(fields.height) / 100;
+      const w = num(fields.weight);
+      const bmi = w / (h * h);
+      const cat = cats.find((c) => bmi < c.max)!;
+      $('[data-placeholder]').hidden = true;
+      $('[data-filled]').hidden = false;
+      $('[data-value]').textContent = fmt(bmi);
+      $('[data-cat]').textContent = cat.name;
+      $('[data-text]').textContent = cat.text;
+      $('[data-range]').textContent = `${fmt(18.5 * h * h)} – ${fmt(24.9 * h * h)} kg`;
+      const age = num(fields.age);
+      $('[data-under18]').hidden = !(age && age < 18);
+      // Marker position on a 15–40 scale.
+      const scale = $('[data-marker]').parentElement!;
+      const pct = Math.min(1, Math.max(0, (bmi - 15) / 25));
+      $('[data-marker]').style.setProperty('--x', `${pct * scale.clientWidth}px`);
+      const talk = root.querySelector<HTMLAnchorElement>('[data-talk]')!;
+      talk.href = `${root.dataset.contact}?bki=${bmi.toFixed(1)}`;
+      return true;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      started = true;
+      if (!compute(true)) {
+        const first = Object.values(fields).find((el) => el.getAttribute('aria-invalid') === 'true');
+        first?.focus();
+      }
+    });
+    // After the first calculation, update live as values change.
+    Object.entries(fields).forEach(([name, el]) => {
+      el.addEventListener('input', () => { if (started) compute(false); });
+      el.addEventListener('blur', () => { if (el.value) check(name as keyof typeof fields, true); });
+    });
+    window.addEventListener('resize', () => { if (started) compute(false); });
+  }
+</script>

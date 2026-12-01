@@ -1,0 +1,96 @@
+---
+/**
+ * "Before your first session" checklist. Builds trust by removing uncertainty,
+ * and ends with the booking call to action.
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/ui';
+import { bookCta } from '../lib/cta';
+
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact = false } = Astro.props;
+const book = bookCta(lang);
+const copy = {
+  tr: {
+    title: 'İlk görüşmeye gelirken',
+    lead: 'Ne getireceğinizi bilmek ilk adımı kolaylaştırır. Hiçbiri zorunlu değil; hazır olanlar görüşmeyi daha verimli kılar.',
+    items: [
+      ['Son kan tahlilleriniz', 'Son altı ay içinde yaptırdıklarınız. Yoksa hangi değerlere bakmamız gerektiğini birlikte belirliyoruz.'],
+      ['İlaç ve takviye listesi', 'Düzenli kullandığınız ilaçlar, vitaminler ve takviyeler.'],
+      ['Tipik bir gününüz', 'Kalkış saatiniz, öğün saatleriniz, iş ya da okul temponuz: Planı bunların üzerine kuruyoruz.'],
+      ['Hedefleriniz ve sorularınız', 'Aklınıza gelenleri not alın; görüşme tamamen size ayrılıyor.'],
+    ],
+    clinicTitle: 'Klinikte ölçüm için',
+    clinic: 'Vücut analizinden önceki 2–3 saat ağır yemek yememeniz ve yoğun egzersiz yapmamanız ölçümü daha doğru kılar. Kalp pili kullanıyorsanız ya da hamileyseniz lütfen önceden belirtin.',
+    onlineTitle: 'Online görüşme için',
+    online: 'Sessiz bir ortam ve kameralı bir cihaz yeterli. Evde tartınız varsa güncel kilonuzu not edin.',
+  },
+  en: {
+    title: 'Before your first session',
+    lead: 'Knowing what to bring makes the first step easier. None of it is required; whatever you have makes the session more useful.',
+    items: [
+      ['Recent blood tests', 'Any from the last six months. If you have none, we decide together which values to check.'],
+      ['Medication and supplements', 'Anything you take regularly, including vitamins and supplements.'],
+      ['A typical day', 'When you wake up, when you eat, your work or school rhythm: the plan is built on these.'],
+      ['Your goals and questions', 'Jot down whatever comes to mind; the session is entirely yours.'],
+    ],
+    clinicTitle: 'For measurements at the clinic',
+    clinic: 'Avoiding heavy meals and intense exercise for 2–3 hours before the body analysis makes it more accurate. If you have a pacemaker or are pregnant, please tell me beforehand.',
+    onlineTitle: 'For online sessions',
+    online: 'A quiet room and a device with a camera are all you need. If you have scales at home, note your current weight.',
+  },
+}[lang];
+---
+<section class:list={['prep', { compact }]} aria-labelledby="prep-title">
+  <div class="wrap grid">
+    <div class="intro">
+      <h2 id="prep-title">{copy.title}</h2>
+      <p class="lead">{copy.lead}</p>
+      <a class="btn btn--light" href={book.href}>{book.label}</a>
+    </div>
+    <div>
+      <ul class="checklist">
+        {copy.items.map(([t, d]) => (
+          <li>
+            <span class="tick" aria-hidden="true"><Icon name="check" size={18} /></span>
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="modes">
+        <div>
+          <h3><Icon name="pin" size={20} />{copy.clinicTitle}</h3>
+          <p>{copy.clinic}</p>
+        </div>
+        <div>
+          <h3><Icon name="screen" size={20} />{copy.onlineTitle}</h3>
+          <p>{copy.online}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .prep { background: var(--zeytin); color: var(--ayran); padding-block: var(--space-7); }
+  .prep.compact { padding-block: var(--space-6); }
+  .grid { display: grid; gap: var(--space-5); }
+  @media (min-width: 960px) { .grid { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-6); } }
+  h2 { font-size: var(--step-4); color: var(--fistik); max-width: 12ch; }
+  .lead { color: #d6ddd0; margin-block: var(--space-3) var(--space-4); }
+  .note { margin-top: var(--space-2); font-size: var(--step--1); color: #b9c3b3; }
+  @media (min-width: 960px) { .intro { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; } }
+  .checklist { list-style: none; padding: 0; border-top: 1px solid #3c4a40; }
+  .checklist li { display: flex; gap: var(--space-2); padding-block: var(--space-3); border-bottom: 1px solid #3c4a40; }
+  .tick { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--fistik); color: var(--zeytin); margin-top: 0.15rem; }
+  .checklist h3 { font-size: var(--step-2); }
+  .checklist p { margin-top: 0.3rem; color: #d6ddd0; max-width: 34rem; }
+  .modes { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+  @media (min-width: 640px) { .modes { grid-template-columns: 1fr 1fr; } }
+  .modes > div { padding: var(--space-3); border-radius: var(--radius-m); background: #27372c; }
+  .modes h3 { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-body); font-size: 1rem; font-weight: 650; color: var(--fistik); }
+  .modes p { margin-top: 0.4rem; font-size: 0.95rem; color: #d6ddd0; }
+</style>

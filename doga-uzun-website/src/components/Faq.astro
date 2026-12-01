@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import { faq } from '../data/content';
+import { type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; title?: string }
+const { lang, title } = Astro.props;
+const heading = title ?? (lang === 'tr' ? 'Sık sorulan sorular' : 'Frequently asked questions');
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q[lang],
+    acceptedAnswer: { '@type': 'Answer', text: f.a[lang] },
+  })),
+};
+---
+<section class="faq section" id="sss">
+  <div class="wrap grid">
+    <h2>{heading}</h2>
+    <div class="items">
+      {faq.map((f) => (
+        <details>
+          <summary>
+            <span>{f.q[lang]}</span>
+            <Icon name="plus" class="sign" />
+          </summary>
+          <p>{f.a[lang]}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>
+
+<style>
+  .grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .grid { grid-template-columns: 0.8fr 1.2fr; gap: var(--space-6); } }
+  h2 { font-size: var(--step-4); max-width: 12ch; }
+  .items { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); interpolate-size: allow-keywords; }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding-block: var(--space-3);
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.sign) {
+    flex: none;
+    color: var(--sumak);
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+  details[open] summary :global(.sign) { transform: rotate(45deg); }
+  details p { padding-bottom: var(--space-3); color: var(--zeytin-80); max-width: 40rem; }
+  /* Smooth height where supported (progressive) */
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 380ms var(--ease-out), content-visibility 380ms allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; }
+  }
+</style>

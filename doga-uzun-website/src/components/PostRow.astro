@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import { postHref, type Post } from '../lib/content';
+import { useT, dateFmt } from '../i18n/ui';
+
+interface Props { post: Post; headingLevel?: 'h2' | 'h3' }
+const { post, headingLevel = 'h3' } = Astro.props;
+const d = post.data;
+const t = useT(d.lang);
+const H = headingLevel;
+---
+<article class="row">
+  <a href={postHref(post)}>
+    <p class="meta">
+      <span class="topic">{d.topic}</span>
+      <time datetime={d.date.toISOString()}>{dateFmt(d.lang, d.date)}</time>
+      <span>{d.minutes} {t('blog.minRead')}</span>
+    </p>
+    <H class="title">{d.title}</H>
+    <p class="desc">{d.description}</p>
+    <Icon name="arrow" class="go" />
+  </a>
+</article>
+
+<style>
+  .row { border-bottom: 1px solid var(--line); }
+  a {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    padding: var(--space-4) 3rem var(--space-4) 0;
+    text-decoration: none;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; font-size: var(--step--1); color: var(--zeytin-60); }
+  .topic { color: var(--sumak); font-weight: 600; }
+  .title { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.15; max-width: 30ch; transition: color var(--dur-fast) ease; }
+  .desc { color: var(--zeytin-80); max-width: 40rem; }
+  a :global(.go) {
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--sumak);
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+  a:hover .title { color: var(--yaprak); }
+  a:hover :global(.go) { transform: translateX(6px); }
+</style>

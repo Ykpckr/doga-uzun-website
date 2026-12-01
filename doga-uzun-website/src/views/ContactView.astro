@@ -1,0 +1,578 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import Missing from '../components/Missing.astro';
+import Booking from '../components/Booking.astro';
+import Prep from '../components/Prep.astro';
+import Photo from '../components/Photo.astro';
+import { photos } from '../data/photos';
+import { site, whatsappLink, clinicAddress, phoneIntl } from '../config/site';
+import { services } from '../data/content';
+import { path, useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const address = clinicAddress();
+const hasAddress = address !== site.clinic.city;
+
+const copy = {
+  tr: {
+    title: 'İletişim',
+    lead: 'Formu doldurun, size en kısa sürede dönüş yapayım. İlk görüşmeden önce son altı aydaki kan tahlilleriniz varsa hazır bulundurmanız çok faydalı olur.',
+    description: 'Diyetisyen Doğa Uzun ile iletişime geçin: Ankara’daki klinikte ya da online ön görüşme planlayın.',
+    formTitle: 'Ön görüşme talebi',
+    name: 'Adınız soyadınız', age: 'Yaşınız', phone: 'Telefon numaranız', email: 'E-posta adresiniz',
+    goal: 'Danışmanlık hedefiniz', goalGeneral: 'Genel bilgi almak istiyorum', goalPick: 'Bir hedef seçin',
+    where: 'Nasıl görüşmek istersiniz?', clinic: 'Klinikte, Ankara', online: 'Online, görüntülü',
+    message: 'Eklemek istedikleriniz', messageHelp: 'Sağlık durumunuz, kullandığınız ilaçlar ya da size uygun saatler gibi.',
+    consentBefore: 'Paylaştığım bilgilerin bana dönüş yapılması amacıyla işlenmesini kabul ediyorum. ',
+    consentLink: 'KVKK aydınlatma metni',
+    required: 'zorunlu',
+    submit: 'Bilgilerimi gönder',
+    sending: 'Gönderiliyor…',
+    successTitle: 'Talebiniz bana ulaştı.',
+    successBody: 'En kısa sürede, genellikle bir iş günü içinde size dönüş yapacağım.',
+    mailtoTitle: 'E-posta uygulamanız açıldı.',
+    mailtoBody: 'Hazırlanan e-postayı göndermeniz yeterli. Uygulama açılmadıysa bilgilerinizi doğrudan şu adrese yazabilirsiniz:',
+    errorTitle: 'Talebiniz gönderilemedi.',
+    errorBody: 'Bağlantınızı kontrol edip tekrar deneyin ya da doğrudan e-posta gönderin.',
+    retry: 'Tekrar dene',
+    summary: 'Lütfen şu alanları düzeltin:',
+    errName: 'Adınızı ve soyadınızı yazın.',
+    errEmail: 'Geçerli bir e-posta adresi yazın, örneğin ad@ornek.com.',
+    errPhone: 'Telefon numaranızı alan koduyla yazın, örneğin 0532 000 00 00.',
+    errGoal: 'Size en uygun hedefi seçin.',
+    errConsent: 'Devam etmek için onay kutusunu işaretleyin.',
+    errAge: 'Yaşınızı 1 ile 120 arasında yazın.',
+    clinicTitle: 'Klinik', onlineTitle: 'Online görüşme',
+    onlineBody: 'Türkiye’nin ve dünyanın her yerinden görüntülü görüşme ve haftalık birebir takip.',
+    directTitle: 'Doğrudan ulaşın',
+    hours: 'Çalışma saatleri',
+    directions: 'Yol tarifi al',
+    bmiNote: (v: string) => `BKİ hesaplama sonucum: ${v}`,
+    subject: 'Ön görüşme talebi',
+  },
+  en: {
+    title: 'Contact',
+    lead: 'Fill in the form and I’ll get back to you as soon as I can. If you have blood test results from the last six months, it helps to have them ready for the first session.',
+    description: 'Get in touch with dietitian Doğa Uzun: book a first call at the clinic in Ankara or online.',
+    formTitle: 'Request a first call',
+    name: 'Full name', age: 'Age', phone: 'Phone number', email: 'Email address',
+    goal: 'What would you like help with?', goalGeneral: 'General information', goalPick: 'Choose a goal',
+    where: 'How would you like to meet?', clinic: 'At the clinic in Ankara', online: 'Online, by video',
+    message: 'Anything else?', messageHelp: 'For example, health conditions, medication or times that suit you.',
+    consentBefore: 'I agree to my details being processed so that I can be contacted. ',
+    consentLink: 'Privacy notice',
+    required: 'required',
+    submit: 'Send my details',
+    sending: 'Sending…',
+    successTitle: 'Your request has reached me.',
+    successBody: 'I’ll get back to you soon, usually within one working day.',
+    mailtoTitle: 'Your email app has opened.',
+    mailtoBody: 'Just send the email that’s been prepared. If your app didn’t open, you can write to me directly at:',
+    errorTitle: 'Your request couldn’t be sent.',
+    errorBody: 'Check your connection and try again, or send me an email directly.',
+    retry: 'Try again',
+    summary: 'Please fix the following:',
+    errName: 'Enter your full name.',
+    errEmail: 'Enter a valid email address, like name@example.com.',
+    errPhone: 'Enter your phone number with the area or country code, like +44 7700 900000.',
+    errGoal: 'Choose the goal that fits you best.',
+    errConsent: 'Tick the consent box to continue.',
+    errAge: 'Enter an age between 1 and 120.',
+    clinicTitle: 'Clinic', onlineTitle: 'Online sessions',
+    onlineBody: 'Video consultations and weekly one-to-one follow-up, from anywhere in Turkey or abroad.',
+    directTitle: 'Reach me directly',
+    hours: 'Opening hours',
+    directions: 'Get directions',
+    bmiNote: (v: string) => `My BMI result: ${v}`,
+    subject: 'First call request',
+  },
+}[lang];
+const messages = {
+  name: copy.errName, email: copy.errEmail, phone: copy.errPhone, goal: copy.errGoal, consent: copy.errConsent, age: copy.errAge,
+};
+---
+<Base lang={lang} title={copy.title} description={copy.description} alternate={path('contact', lang === 'tr' ? 'en' : 'tr')}>
+  <PageHead title={copy.title} lead={copy.lead} />
+
+  <section class="contact">
+    <div class="wrap grid">
+      <div class="main-col">
+      <Booking lang={lang} />
+      <div class="form-wrap"
+        data-contact
+        data-endpoint={site.formEndpoint}
+        data-email={site.email}
+        data-subject={copy.subject}
+        data-messages={JSON.stringify(messages)}
+        data-bmi-template={copy.bmiNote('{v}')}
+      >
+        <h2>{copy.formTitle}</h2>
+
+        <div class="summary" data-summary tabindex="-1" hidden role="alert">
+          <p>{copy.summary}</p>
+          <ul data-summary-list></ul>
+        </div>
+
+        <form novalidate data-form>
+          <!-- Spam trap: hidden from people, filled in only by bots (Formspree discards those). -->
+          <div class="trap" aria-hidden="true">
+            <label>Website <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="row two">
+            <div class="field">
+              <label for="c-name">{copy.name} <abbr title={copy.required}>*</abbr></label>
+              <input id="c-name" name="name" type="text" autocomplete="name" required aria-describedby="c-name-err" />
+              <p class="err" id="c-name-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-age">{copy.age}</label>
+              <input id="c-age" name="age" type="number" inputmode="numeric" min="1" max="120" aria-describedby="c-age-err" />
+              <p class="err" id="c-age-err" hidden></p>
+            </div>
+          </div>
+          <div class="row two">
+            <div class="field">
+              <label for="c-phone">{copy.phone} <abbr title={copy.required}>*</abbr></label>
+              <input id="c-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="c-phone-err" />
+              <p class="err" id="c-phone-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-email">{copy.email} <abbr title={copy.required}>*</abbr></label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-err" />
+              <p class="err" id="c-email-err" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-goal">{copy.goal} <abbr title={copy.required}>*</abbr></label>
+            <div class="select">
+              <select id="c-goal" name="goal" required aria-describedby="c-goal-err">
+                <option value="">{copy.goalPick}</option>
+                {services.map((s) => <option value={s.id}>{s.title[lang]}</option>)}
+                <option value="genel">{copy.goalGeneral}</option>
+              </select>
+            </div>
+            <p class="err" id="c-goal-err" hidden></p>
+          </div>
+          <fieldset class="field">
+            <legend>{copy.where}</legend>
+            <div class="options">
+              {[['klinik', copy.clinic], ['online', copy.online]].map(([v, l]) => (
+                <label class="option">
+                  <input type="radio" name="where" value={v} />
+                  <span>{l}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="c-message">{copy.message}</label>
+            <textarea id="c-message" name="message" rows="4" aria-describedby="c-message-help"></textarea>
+            <p class="help" id="c-message-help">{copy.messageHelp}</p>
+          </div>
+          <div class="field">
+            <label class="consent">
+              <input type="checkbox" name="consent" required aria-describedby="c-consent-err" />
+              <span class="box" aria-hidden="true"><Icon name="check" size={16} /></span>
+              <span>{copy.consentBefore}<a class="text-link" href={path('privacy', lang)}>{copy.consentLink}</a></span>
+            </label>
+            <p class="err" id="c-consent-err" hidden></p>
+          </div>
+          <button class="btn submit" type="submit" data-submit>
+            <span class="spinner" aria-hidden="true"></span>
+            <span data-submit-label data-idle={copy.submit} data-busy={copy.sending}>{copy.submit}</span>
+          </button>
+        </form>
+
+        <div class="state" data-state="success" hidden tabindex="-1">
+          <span class="state-icon"><Icon name="check" size={32} /></span>
+          <h3>{copy.successTitle}</h3>
+          <p>{copy.successBody}</p>
+        </div>
+        <div class="state" data-state="mailto" hidden tabindex="-1">
+          <span class="state-icon"><Icon name="mail" size={32} /></span>
+          <h3>{copy.mailtoTitle}</h3>
+          <p>{copy.mailtoBody} <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+        <div class="state error" data-state="error" hidden tabindex="-1" role="alert">
+          <h3>{copy.errorTitle}</h3>
+          <p>{copy.errorBody}</p>
+          <div class="state-actions">
+            <button class="btn" type="button" data-retry>{copy.retry}</button>
+            {wa && <a class="text-link" href={wa} target="_blank" rel="noopener">{t('cta.whatsapp')}</a>}
+            <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <aside class="info">
+        <section class="card clinic-card">
+          <Photo photo={photos.lounge} lang={lang} sizes="(min-width: 1000px) 26vw, 90vw" ratio="16 / 10" class="clinic-photo" />
+          <h2><Icon name="pin" size={24} />{copy.clinicTitle}</h2>
+          {site.clinic.name && <p class="strong">{site.clinic.name}</p>}
+          {hasAddress ? <address>{address}</address> : <p><Missing lang={lang} what="Klinik adresi" /></p>}
+          {site.hours[lang] ? (
+            <p class="hours"><Icon name="clock" size={20} /><span><span class="visually-hidden">{copy.hours}: </span>{site.hours[lang]}</span></p>
+          ) : <p><Missing lang={lang} what="Çalışma saatleri" /></p>}
+          {site.clinic.mapsUrl && <a class="text-link" href={site.clinic.mapsUrl} target="_blank" rel="noopener">{copy.directions}</a>}
+          {site.clinic.mapsEmbed ? (
+            <iframe class="map" src={site.clinic.mapsEmbed} title={`${copy.clinicTitle}: ${address}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          ) : <p><Missing lang={lang} what="Google Maps embed" /></p>}
+        </section>
+
+        <section class="card online">
+          <h2><Icon name="screen" size={24} />{copy.onlineTitle}</h2>
+          <p>{copy.onlineBody}</p>
+        </section>
+
+        <section class="card direct">
+          <h2>{copy.directTitle}</h2>
+          <ul>
+            {wa ? <li><a class="btn" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" />{t('cta.whatsapp')}</a></li> : <li><Missing lang={lang} what="WhatsApp" /></li>}
+            {site.phone ? <li><a href={`tel:${phoneIntl()}`}><Icon name="phone" size={20} />{site.phone}</a></li> : <li><Missing lang={lang} what="Telefon" /></li>}
+            <li><a href={`mailto:${site.email}`}><Icon name="mail" size={20} />{site.email}</a></li>
+            <li><a href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener"><Icon name="instagram" size={20} />@{site.instagram}</a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+  <Prep lang={lang} compact />
+</Base>
+
+<style>
+  .contact { padding-bottom: var(--space-7); }
+  .grid { display: grid; gap: var(--space-5); align-items: start; }
+  @media (min-width: 1000px) { .grid { grid-template-columns: 1.3fr 0.7fr; gap: var(--space-5); } }
+
+  .form-wrap {
+    padding: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+    border-radius: var(--radius-l);
+    background: var(--kaymak);
+    border: 1px solid var(--line);
+  }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .form-wrap > h2 { font-size: var(--step-3); margin-bottom: var(--space-4); }
+  form { display: grid; gap: var(--space-3); }
+  .row { display: grid; gap: var(--space-3); }
+  @media (min-width: 640px) { .row.two { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: 0.4rem; align-content: start; border: 0; padding: 0; min-width: 0; }
+  label, legend { font-weight: 600; }
+  legend { margin-bottom: 0.4rem; padding: 0; }
+  abbr { color: var(--sumak); text-decoration: none; }
+  input:not([type='radio']):not([type='checkbox']), select, textarea {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-m);
+    border: 1.5px solid var(--zeytin-60);
+    background: #fff;
+    font-size: 1rem;
+    transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  }
+  textarea { resize: vertical; min-height: 7rem; line-height: 1.5; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--yaprak); box-shadow: 0 0 0 3px var(--yaprak-soft); }
+  [aria-invalid='true'] { border-color: var(--sumak) !important; }
+  .select { position: relative; }
+  select { appearance: none; padding-right: 2.75rem; cursor: pointer; }
+  .select::after {
+    content: '';
+    position: absolute;
+    right: 1.1rem;
+    top: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--zeytin);
+    border-bottom: 2px solid var(--zeytin);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .help { font-size: var(--step--1); color: var(--zeytin-60); }
+  .err { font-size: var(--step--1); font-weight: 600; color: var(--sumak); }
+
+  .options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .option { position: relative; }
+  .option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .option span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--line);
+    background: #fff;
+    font-weight: 500;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .option input:checked + span { background: var(--zeytin); border-color: var(--zeytin); color: var(--ayran); }
+  .option input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .consent { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 400; cursor: pointer; }
+  .consent input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .box {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.1rem;
+    border-radius: 0.4rem;
+    border: 1.5px solid var(--zeytin-60);
+    background: #fff;
+    color: transparent;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .consent input:checked + .box { background: var(--yaprak); border-color: var(--yaprak); color: #fff; }
+  .consent input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .consent input[aria-invalid='true'] + .box { border-color: var(--sumak); }
+
+  .submit { justify-self: start; position: relative; }
+  .spinner {
+    display: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 0.4);
+    border-top-color: #fff;
+    animation: spin 700ms linear infinite;
+  }
+  .submit[aria-busy='true'] .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .summary {
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-m);
+    border-left: 4px solid var(--sumak);
+    background: #f6e6e8;
+  }
+  .summary p { font-weight: 600; }
+  .summary ul { margin-top: 0.4rem; padding-left: 1.2rem; }
+  .summary a { color: var(--sumak-deep); font-weight: 600; }
+
+  .state { display: grid; gap: var(--space-2); justify-items: start; padding-block: var(--space-4); outline: none; }
+  .state h3 { font-size: var(--step-3); }
+  .state p { max-width: 34rem; color: var(--zeytin-80); }
+  .state-icon { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--yaprak); color: #fff; }
+  .state-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  @media (prefers-reduced-motion: no-preference) {
+    .state:not([hidden]) { animation: state-in 600ms var(--ease-out); }
+    .state:not([hidden]) .state-icon { animation: pop 600ms var(--ease-spring) 100ms both; }
+  }
+  @keyframes state-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pop { from { transform: scale(0.5); opacity: 0; } }
+
+  .info { display: grid; gap: var(--space-3); }
+  .card { padding: var(--space-3) var(--space-4); border-radius: var(--radius-l); border: 1px solid var(--line); display: grid; gap: 0.6rem; justify-items: start; }
+  .clinic-card { padding-top: 0; overflow: hidden; }
+  .clinic-card :global(.clinic-photo) { width: calc(100% + 2 * var(--space-4)); margin: 0 calc(var(--space-4) * -1) var(--space-1); }
+  .card h2 { display: flex; align-items: center; gap: 0.6rem; font-size: var(--step-2); }
+  .card h2 :global(svg) { color: var(--yaprak); }
+  .card p { color: var(--zeytin-80); }
+  .strong { font-weight: 600; color: var(--zeytin) !important; }
+  address { font-style: normal; }
+  .hours { display: flex; gap: 0.5rem; align-items: flex-start; }
+  .hours :global(svg) { flex: none; margin-top: 0.2rem; color: var(--yaprak); }
+  .map { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius-m); margin-top: 0.5rem; }
+  .online { background: var(--fistik); border-color: var(--fistik); }
+  .online p { color: var(--zeytin); }
+  .direct ul { list-style: none; padding: 0; display: grid; gap: 0.5rem; width: 100%; }
+  .direct a:not(.btn) { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; text-decoration: none; font-weight: 500; }
+  .direct a:not(.btn):hover { color: var(--sumak); }
+  .direct a:not(.btn) :global(svg) { color: var(--yaprak); }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const msgs: Record<string, string> = JSON.parse(root.dataset.messages!);
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+    const summaryList = root.querySelector<HTMLElement>('[data-summary-list]')!;
+    const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = root.querySelector<HTMLElement>('[data-submit-label]')!;
+    const states = Object.fromEntries(
+      [...root.querySelectorAll<HTMLElement>('[data-state]')].map((el) => [el.dataset.state!, el]),
+    );
+    const el = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+    // Prefill from the URL: ?konu=<service id> from service pages, ?bki=<value> from the BMI tool.
+    const params = new URLSearchParams(location.search);
+    const konu = params.get('konu');
+    if (konu) {
+      const select = el('goal') as unknown as HTMLSelectElement;
+      if ([...select.options].some((o) => o.value === konu)) select.value = konu;
+    }
+    // From the "Where should I start?" guide.
+    const nerede = params.get('nerede');
+    if (nerede) {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="where"][value="${CSS.escape(nerede)}"]`);
+      if (radio) radio.checked = true;
+    }
+    const tahlil = params.get('tahlil');
+    const tahlilText: Record<string, Record<string, string>> = {
+      tr: { evet: 'Son altı ay içinde kan tahlilim var.', hayir: 'Son altı ay içinde kan tahlili yaptırmadım.', 'emin-degil': 'Son kan tahlilimin tarihinden emin değilim.' },
+      en: { evet: 'I have blood test results from the last six months.', hayir: 'I haven’t had blood tests in the last six months.', 'emin-degil': 'I’m not sure when my last blood test was.' },
+    };
+    const docLang = document.documentElement.lang === 'en' ? 'en' : 'tr';
+    if (tahlil && tahlilText[docLang][tahlil]) el('message').value = tahlilText[docLang][tahlil];
+
+    const bki = params.get('bki');
+    if (bki && /^\d{1,2}(\.\d)?$/.test(bki)) {
+      el('message').value = root.dataset.bmiTemplate!.replace('{v}', bki.replace('.', document.documentElement.lang === 'tr' ? ',' : '.'));
+    }
+
+    const rules: Record<string, () => boolean> = {
+      name: () => el('name').value.trim().length >= 3,
+      phone: () => el('phone').value.replace(/[^\d]/g, '').length >= 10,
+      email: () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el('email').value.trim()),
+      goal: () => el('goal').value !== '',
+      consent: () => el('consent').checked,
+      age: () => {
+        const v = el('age').value.trim();
+        if (!v) return true;
+        const n = Number(v);
+        return Number.isInteger(n) && n >= 1 && n <= 120;
+      },
+    };
+
+    const setError = (name: string, ok: boolean) => {
+      const input = el(name);
+      const err = root.querySelector<HTMLElement>(`#${input.getAttribute('aria-describedby')}`)!;
+      input.setAttribute('aria-invalid', String(!ok));
+      err.textContent = ok ? '' : msgs[name];
+      err.hidden = ok;
+    };
+
+    // Validate on blur (not on every keystroke); once a field is flagged, re-check as the user fixes it.
+    Object.keys(rules).forEach((name) => {
+      const input = el(name);
+      const evt = input.type === 'checkbox' || input.tagName === 'SELECT' ? 'change' : 'blur';
+      input.addEventListener(evt, () => setError(name, rules[name]()));
+      input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') setError(name, rules[name]()); });
+    });
+
+    const setBusy = (busy: boolean) => {
+      submit.setAttribute('aria-busy', String(busy));
+      submit.disabled = busy;
+      submitLabel.textContent = busy ? submitLabel.dataset.busy! : submitLabel.dataset.idle!;
+    };
+
+    const show = (state: string | null) => {
+      Object.entries(states).forEach(([k, s]) => (s.hidden = k !== state));
+      form.hidden = state === 'success' || state === 'mailto';
+      root.querySelector('h2')!.hidden = form.hidden;
+      if (state) states[state].focus();
+    };
+
+    const payload = () => {
+      const data = new FormData(form);
+      const goalSelect = el('goal') as unknown as HTMLSelectElement;
+      const goalText = goalSelect.options[goalSelect.selectedIndex].text;
+      const whereInput = form.querySelector<HTMLInputElement>('input[name="where"]:checked');
+      const whereText = whereInput?.nextElementSibling?.textContent ?? '-';
+      return { data, goalText, whereText };
+    };
+
+    const send = async () => {
+      const endpoint = root.dataset.endpoint;
+      const { data, goalText, whereText } = payload();
+      if (!endpoint) {
+        const lines = [
+          `${document.querySelector('label[for="c-name"]')?.firstChild?.textContent?.trim()}: ${data.get('name')}`,
+          `${document.querySelector('label[for="c-age"]')?.textContent?.trim()}: ${data.get('age') || '-'}`,
+          `${document.querySelector('label[for="c-phone"]')?.firstChild?.textContent?.trim()}: ${data.get('phone')}`,
+          `${document.querySelector('label[for="c-email"]')?.firstChild?.textContent?.trim()}: ${data.get('email')}`,
+          `${document.querySelector('label[for="c-goal"]')?.firstChild?.textContent?.trim()}: ${goalText}`,
+          `${form.querySelector('legend')?.textContent?.trim()}: ${whereText}`,
+          '',
+          String(data.get('message') || ''),
+        ];
+        const href = `mailto:${root.dataset.email}?subject=${encodeURIComponent(root.dataset.subject!)}&body=${encodeURIComponent(lines.join('\n'))}`;
+        window.location.href = href;
+        show('mailto');
+        return;
+      }
+      setBusy(true);
+      // Email for Doğa: always Turkish labels; replies go straight to the client.
+      const name = String(data.get('name') || '').trim();
+      const trap = String(data.get('_gotcha') || '');
+      const fields: Record<string, string> = {
+        _subject: `Ön görüşme talebi: ${name}`,
+        _replyto: String(data.get('email') || ''),
+        'Ad soyad': name,
+        'Yaş': String(data.get('age') || '-'),
+        'Telefon': String(data.get('phone') || ''),
+        'E-posta': String(data.get('email') || ''),
+        'Danışmanlık hedefi': goalText,
+        'Görüşme tercihi': whereText,
+        'Not': String(data.get('message') || '-'),
+        'KVKK onayı': `Evet (${new Date().toLocaleString('tr-TR')})`,
+        'Site dili': document.documentElement.lang === 'en' ? 'İngilizce' : 'Türkçe',
+      };
+      // FormSubmit takes JSON (spam trap: _honey); Formspree and others take FormData (spam trap: _gotcha).
+      const isFormSubmit = /(^|\.)formsubmit\.co$/.test(new URL(endpoint).hostname);
+      let request: RequestInit;
+      if (isFormSubmit) {
+        request = {
+          body: JSON.stringify({ ...fields, _honey: trap, _template: 'table', _captcha: 'false' }),
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        };
+      } else {
+        const fd = new FormData();
+        Object.entries({ ...fields, _gotcha: trap }).forEach(([k, v]) => fd.set(k, v));
+        request = { body: fd, headers: { Accept: 'application/json' } };
+      }
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(endpoint, { method: 'POST', ...request, signal: controller.signal });
+        if (!res.ok) throw new Error(String(res.status));
+        if (isFormSubmit) {
+          const json = await res.json().catch(() => ({}));
+          // Before Doğa activates the form, FormSubmit holds submissions and delivers them on activation,
+          // so a "needs activation" reply still counts as received.
+          const ok = json.success === true || json.success === 'true' || /activat/i.test(String(json.message || ''));
+          if (!ok) throw new Error(String(json.message || 'FormSubmit error'));
+        }
+        form.reset();
+        show('success');
+      } catch {
+        show('error');
+      } finally {
+        window.clearTimeout(timeout);
+        setBusy(false);
+      }
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const failed = Object.keys(rules).filter((name) => !rules[name]());
+      Object.keys(rules).forEach((name) => setError(name, !failed.includes(name)));
+      if (failed.length) {
+        summaryList.innerHTML = '';
+        failed.forEach((name) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `#${el(name).id}`;
+          a.textContent = msgs[name];
+          a.addEventListener('click', (ev) => { ev.preventDefault(); el(name).focus(); });
+          li.append(a);
+          summaryList.append(li);
+        });
+        summary.hidden = false;
+        summary.focus();
+        return;
+      }
+      summary.hidden = true;
+      send();
+    });
+
+    root.querySelector('[data-retry]')?.addEventListener('click', () => { show(null); send(); });
+  }
+</script>

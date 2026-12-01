@@ -1,0 +1,47 @@
+---
+/** Arch-framed photo of Doğa, falling back to line art if no photo is given. */
+import Art, { type ArtName } from './Art.astro';
+import Photo from './Photo.astro';
+import type { Photo as PhotoData } from '../data/photos';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  photo?: PhotoData;
+  lang: Lang;
+  art?: ArtName;
+  eager?: boolean;
+  class?: string;
+  sizes?: string;
+}
+const { photo, lang, art = 'quince', eager = false, class: cls, sizes = '(min-width: 900px) 34vw, 90vw' } = Astro.props;
+---
+<div class:list={['portrait', cls]}>
+  {photo ? (
+    <Photo photo={photo} lang={lang} sizes={sizes} eager={eager} class="portrait-photo" />
+  ) : (
+    <div class="placeholder" aria-hidden="true">
+      <Art name={art} class="ph-art" strokeWidth={1.4} />
+    </div>
+  )}
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 999px 999px var(--radius-m) var(--radius-m);
+    overflow: hidden;
+    background: var(--fistik);
+    isolation: isolate;
+  }
+  .portrait :global(.portrait-photo) { position: absolute; inset: 0; }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 38%, var(--ayva-soft) 0 30%, transparent 30.5%), var(--fistik);
+    color: var(--yaprak);
+  }
+  .placeholder :global(.ph-art) { width: 58%; }
+</style>

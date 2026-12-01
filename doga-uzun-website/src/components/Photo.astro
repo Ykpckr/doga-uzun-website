@@ -1,0 +1,68 @@
+---
+/**
+ * Responsive photo (AVIF/WebP + JPEG fallback, sized srcset).
+ * `reveal` adds a one-time clip reveal when the photo scrolls into view.
+ */
+import { Picture } from 'astro:assets';
+import type { Photo } from '../data/photos';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  photo: Photo;
+  lang: Lang;
+  sizes: string;
+  eager?: boolean;
+  reveal?: boolean;
+  class?: string;
+  ratio?: string;
+}
+const { photo, lang, sizes, eager = false, reveal = false, class: cls, ratio } = Astro.props;
+const widths = [360, 540, 720, 960, 1280, 1600].filter((w) => w <= photo.src.width * 1.25);
+---
+<figure class:list={['photo', { 'photo--reveal': reveal }, cls]} style={ratio ? `--ratio:${ratio}` : undefined} data-reveal={reveal ? '' : undefined}>
+  <Picture
+    src={photo.src}
+    alt={photo.alt[lang]}
+    widths={widths.length ? widths : [photo.src.width]}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    fallbackFormat="jpg"
+    quality={78}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+    style={photo.focus ? `object-position:${photo.focus}` : undefined}
+  />
+</figure>
+
+<style>
+  .photo { position: relative; overflow: hidden; background: var(--ayran-deep); aspect-ratio: var(--ratio, auto); }
+  .photo :global(picture) { display: block; width: 100%; height: 100%; }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (prefers-reduced-motion: no-preference) {
+    .photo--reveal.is-pending { clip-path: inset(12% 0 12% 0); }
+    .photo--reveal.is-pending :global(img) { transform: scale(1.12); }
+    .photo--reveal { transition: clip-path 1400ms var(--ease-out); }
+    .photo--reveal :global(img) { transition: transform 1800ms var(--ease-out); }
+  }
+</style>
+
+<script>
+  // One reveal per photo, only for photos that start below the fold.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pending = [...document.querySelectorAll<HTMLElement>('[data-reveal]')].filter(
+    (el) => !reduce && el.getBoundingClientRect().top > window.innerHeight * 0.9,
+  );
+  if (pending.length && 'IntersectionObserver' in window) {
+    pending.forEach((el) => el.classList.add('is-pending'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.remove('is-pending');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    pending.forEach((el) => io.observe(el));
+  }
+</script>

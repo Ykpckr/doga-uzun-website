@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import V from '../../views/PostView.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('blog', (e) => e.data.lang === 'tr' && (import.meta.env.DEV || !('draft' in e.data) || !e.data.draft));
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<V post={entry} />

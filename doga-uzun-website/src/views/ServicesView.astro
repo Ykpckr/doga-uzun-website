@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import Process from '../components/home/Process.astro';
+import Faq from '../components/Faq.astro';
+import Prep from '../components/Prep.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services } from '../data/content';
+import { bookCta } from '../lib/cta';
+import { path, useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const copy = {
+  tr: {
+    title: 'Hizmetler',
+    lead: 'Her biri kan tahlillerinize, rutininize ve hedeflerinize göre şekillenen altı çalışma alanı. Kliniğe gelin ya da online bağlanın.',
+    helps: 'Kimler için',
+    jump: 'Hizmetler arasında gezin',
+    description: 'Sürdürülebilir kilo yönetimi, fonksiyonel beslenme, insülin direnci, PCOS ve tiroidde beslenme, gebelik ve emzirme, sporcu beslenmesi ve online takip.',
+  },
+  en: {
+    title: 'Services',
+    lead: 'Six areas of work, each shaped by your blood tests, your routine and your goals. Come to the clinic or join online.',
+    helps: 'Who it’s for',
+    jump: 'Jump to a service',
+    description: 'Weight management, functional nutrition, insulin resistance, PCOS and thyroid nutrition, pregnancy, sports nutrition and online coaching, in Ankara.',
+  },
+}[lang];
+---
+<Base lang={lang} title={copy.title} description={copy.description} alternate={path('services', lang === 'tr' ? 'en' : 'tr')}>
+  <PageHead title={copy.title} lead={copy.lead} art="bowl" />
+
+  <nav class="jump" aria-label={copy.jump}>
+    <div class="wrap">
+      <ul>
+        {services.map((s) => <li><a href={`#${s.id}`}>{s.title[lang]}</a></li>)}
+      </ul>
+    </div>
+  </nav>
+
+  <div class="list">
+    {services.map((s, i) => (
+      <section class="service" id={s.id} aria-labelledby={`${s.id}-t`}>
+        <div class="wrap grid">
+          <div class="head">
+            <span class="icon"><Icon name={s.icon} size={32} /></span>
+            <h2 id={`${s.id}-t`}>{s.title[lang]}</h2>
+          </div>
+          <div class="body">
+            <p class="short">{s.short[lang]}</p>
+            <p>{s.body[lang]}</p>
+            <h3>{copy.helps}</h3>
+            <ul class="helps">
+              {s.helps[lang].map((h) => <li><Icon name="check" size={20} />{h}</li>)}
+            </ul>
+            <a class="btn btn--ghost" href={bookCta(lang, { konu: s.id }).href}>{bookCta(lang).label}</a>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <Process lang={lang} />
+  <Prep lang={lang} compact />
+  <Faq lang={lang} />
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .jump { border-block: 1px solid var(--line); }
+  .jump ul {
+    list-style: none;
+    padding: 0.6rem 0;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jump ul::-webkit-scrollbar { display: none; }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) ease;
+  }
+  .jump a:hover { background: var(--yaprak-soft); }
+
+  .service { padding-block: var(--space-6); border-bottom: 1px solid var(--line); scroll-margin-top: var(--header-h); }
+  .service:nth-child(even) { background: var(--kaymak); }
+  .grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .grid { grid-template-columns: 0.9fr 1.1fr; gap: var(--space-6); } }
+  .head { display: grid; gap: var(--space-3); align-content: start; }
+  @media (min-width: 900px) { .head { position: sticky; top: calc(var(--header-h) + 2rem); } }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--fistik);
+  }
+  h2 { font-size: var(--step-4); max-width: 14ch; }
+  .body p { color: var(--zeytin-80); max-width: 38rem; }
+  .body p + p { margin-top: var(--space-2); }
+  .body .short { font-size: var(--step-1); color: var(--zeytin); }
+  h3 { font-family: var(--font-body); font-size: var(--step--1); font-weight: 600; color: var(--yaprak); margin-top: var(--space-4); }
+  .helps { list-style: none; padding: 0; margin: 0.75rem 0 var(--space-4); display: grid; gap: 0.5rem; }
+  @media (min-width: 640px) { .helps { grid-template-columns: 1fr 1fr; } }
+  .helps li { display: flex; gap: 0.5rem; align-items: flex-start; }
+  .helps :global(svg) { color: var(--yaprak); flex: none; margin-top: 0.2rem; }
+</style>

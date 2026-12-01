@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import PostRow from '../components/PostRow.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { postsFor } from '../lib/content';
+import { path, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const posts = await postsFor(lang);
+const copy = {
+  tr: { title: 'Yazılar', lead: 'İnsülin direncinden dışarıda yemeğe, beslenmeyle ilgili sık duyduğum sorulara yasaksız ve uygulanabilir cevaplar.', description: 'Diyetisyen Doğa Uzun’un beslenme yazıları: insülin direnci, PCOS, kilo yönetimi ve günlük hayatta sağlıklı beslenme.' },
+  en: { title: 'Articles', lead: 'From insulin resistance to eating out: practical, guilt-free answers to the questions I hear most.', description: 'Nutrition articles by dietitian Doğa Uzun: insulin resistance, PCOS, weight management and healthy eating in everyday life.' },
+}[lang];
+---
+<Base lang={lang} title={copy.title} description={copy.description} alternate={path('blog', lang === 'tr' ? 'en' : 'tr')}>
+  <PageHead title={copy.title} lead={copy.lead} art="lemon" />
+  <section class="section list">
+    <div class="wrap">
+      <div class="rows">
+        {posts.map((p) => <PostRow post={p} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .list { padding-top: var(--space-3); }
+  .rows { border-top: 1px solid var(--line); max-width: 56rem; }
+</style>

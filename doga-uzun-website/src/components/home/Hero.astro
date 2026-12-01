@@ -1,0 +1,111 @@
+---
+import Icon from '../Icon.astro';
+import Portrait from '../Portrait.astro';
+import { photos } from '../../data/photos';
+import { useT, type Lang } from '../../i18n/ui';
+import { bookCta } from '../../lib/cta';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const book = bookCta(lang);
+
+const copy = {
+  tr: {
+    lines: ['Sağlıklı yaşam', 'bir yarış değil.'],
+    lead: 'Yasak listesi yok, aç kalmak yok. Kan tahlillerinizden iş saatlerinize kadar her şeyi hesaba katan, size ait bir beslenme düzeni kuruyoruz: Ankara’daki kliniğimde ya da online.',
+    proof: 'Diyetisyen Doğa Uzun, Lokman Hekim Üniversitesi Beslenme ve Diyetetik mezunu.',
+    where: 'Ankara’da klinik, her yerden online',
+  },
+  en: {
+    lines: ['Healthy living', 'is not a race.'],
+    lead: 'No forbidden foods, no going hungry. Together we build a way of eating that’s yours, shaped by everything from your blood tests to your working hours: at my clinic in Ankara or online.',
+    proof: 'Dietitian Doğa Uzun, graduate in Nutrition and Dietetics from Lokman Hekim University.',
+    where: 'Clinic in Ankara, online from anywhere',
+  },
+}[lang];
+---
+<section class="hero">
+  <div class="wrap grid">
+    <div class="text">
+      <h1>
+        {copy.lines.map((line, i) => (
+          <>
+            <span class="line"><span class="inner" style={`--d:${i * 140}ms`}>{line}</span></span>{' '}
+          </>
+        ))}
+      </h1>
+      <p class="lead rise" style="--d:480ms">{copy.lead}</p>
+      <div class="ctas rise" style="--d:600ms">
+        <a class="btn" href={book.href}>{book.label}</a>
+        <a class="btn btn--ghost" href="#baslangic">{lang === 'tr' ? 'Nereden başlamalıyım?' : 'Where should I start?'}</a>
+      </div>
+      <p class="proof rise" style="--d:720ms">
+        <Icon name="leaf" size={20} />
+        <span>{copy.proof}</span>
+      </p>
+    </div>
+
+    <figure class="visual">
+      <Portrait class="hero-portrait" photo={photos.hero} lang={lang} eager sizes="(min-width: 900px) 36vw, 88vw" />
+      <figcaption class="rise" style="--d:900ms">
+        <Icon name="pin" size={18} />
+        {copy.where}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(2rem, 1rem + 4vw, 5rem) var(--space-7); overflow: clip; }
+  .grid { display: grid; gap: var(--space-6); align-items: end; }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: 1.35fr 0.65fr; gap: var(--space-5); }
+  }
+
+  h1 { font-size: clamp(2.9rem, 1.2rem + 6vw, 6.1rem); line-height: 0.98; letter-spacing: -0.02em; margin-bottom: var(--space-4); }
+  .line { display: block; overflow: clip; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .inner { display: inline-block; }
+  .line:last-child .inner { color: var(--yaprak); }
+
+  .lead { max-width: 34rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-4); }
+  .proof {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    max-width: 30rem;
+    font-size: var(--step--1);
+    color: var(--zeytin-60);
+  }
+  .proof :global(svg) { color: var(--yaprak); flex: none; margin-top: 0.1rem; }
+
+  .visual { width: min(100%, 26rem); margin-inline: auto; }
+  @media (min-width: 900px) { .visual { width: 100%; max-width: 31rem; margin-right: 0; } }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: var(--space-2);
+    font-size: var(--step--1);
+    color: var(--zeytin-60);
+  }
+  figcaption :global(svg) { color: var(--sumak); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .inner { animation: line-up 1100ms var(--ease-out) both; animation-delay: var(--d); }
+    .rise { animation: rise 1000ms var(--ease-out) both; animation-delay: var(--d); }
+    .visual :global(.hero-portrait) { animation: arch-in 1500ms var(--ease-out) 150ms both; }
+    .visual :global(.hero-portrait img) { animation: settle 2600ms var(--ease-out) 150ms both; }
+  }
+  @keyframes line-up { from { transform: translateY(105%); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes arch-in {
+    from { clip-path: inset(100% 0 0 0 round 999px 999px 1rem 1rem); }
+    to { clip-path: inset(0 0 0 0 round 999px 999px 1rem 1rem); }
+  }
+  @keyframes settle { from { transform: scale(1.14); } }
+</style>

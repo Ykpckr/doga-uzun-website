@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.env
+
+# Raw Instagram downloads (reference only, not needed to build)
+photo-source/instagram/

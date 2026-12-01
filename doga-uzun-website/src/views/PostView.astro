@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { photos } from '../data/photos';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PostRow from '../components/PostRow.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { postsFor, translationOf, type Post } from '../lib/content';
+import { path, useT, dateFmt } from '../i18n/ui';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+const lang = d.lang;
+const t = useT(lang);
+const { Content } = await render(post);
+// Decorative avatar (the name is right beside it), so an empty alt is intended.
+const avatar = await getImage({ src: photos.portrait.src, width: 96, height: 96, widths: [48, 96], format: 'webp' });
+const alternate = await translationOf(post, 'blog');
+const others = (await postsFor(lang)).filter((p) => p.id !== post.id).slice(0, 2);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  inLanguage: lang,
+  datePublished: d.date.toISOString(),
+  ...(d.updated && { dateModified: d.updated.toISOString() }),
+  author: { '@type': 'Person', name: 'Doğa Uzun', jobTitle: lang === 'tr' ? 'Diyetisyen' : 'Dietitian' },
+  publisher: { '@id': `${site.url}/#practice` },
+};
+---
+<Base lang={lang} title={d.title} description={d.description} alternate={alternate} type="article" jsonLd={ld}>
+  <div class="progress" aria-hidden="true" data-progress></div>
+  <article class="post">
+    <header class="wrap head">
+      <a class="back" href={path('blog', lang)}><Icon name="arrow" size={18} class="flip" />{t('blog.back')}</a>
+      <p class="meta">
+        <span class="topic">{d.topic}</span>
+        <time datetime={d.date.toISOString()}>{dateFmt(lang, d.date)}</time>
+        <span>{d.minutes} {t('blog.minRead')}</span>
+      </p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      <p class="byline">
+        <img class="avatar" src={avatar.src} srcset={avatar.srcSet.attribute} sizes="48px" alt="" width="96" height="96" loading="lazy" decoding="async" style="object-position:50% 25%" />
+        <span>Dyt. Doğa Uzun</span>
+      </p>
+    </header>
+    <div class="wrap">
+      <div class="prose" data-article>
+        <Content />
+      </div>
+      {d.updated && <p class="updated">{t('blog.updated')}: <time datetime={d.updated.toISOString()}>{dateFmt(lang, d.updated)}</time></p>}
+      <p class="disclaimer">{t('footer.disclaimer')}</p>
+    </div>
+  </article>
+
+  {others.length > 0 && (
+    <section class="section more">
+      <div class="wrap">
+        <h2>{lang === 'tr' ? 'Diğer yazılar' : 'More articles'}</h2>
+        <div class="rows">{others.map((p) => <PostRow post={p} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: calc(var(--z-header) + 1);
+    background: var(--ayva);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  /* Scroll-driven where supported (no JS); script fallback otherwise */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress { animation: progress linear both; animation-timeline: scroll(root); }
+    }
+  }
+  @keyframes progress { to { transform: scaleX(1); } }
+
+  .head { padding-block: var(--space-4) var(--space-5); }
+  .head > * { max-width: 46rem; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--zeytin-80);
+  }
+  .back:hover { color: var(--sumak); }
+  .back :global(.flip) { transform: scaleX(-1); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: var(--space-3); font-size: var(--step--1); color: var(--zeytin-60); }
+  .topic { color: var(--sumak); font-weight: 600; }
+  h1 { font-size: var(--step-5); margin-top: var(--space-2); }
+  .lead { margin-top: var(--space-3); }
+  .byline { display: flex; align-items: center; gap: 0.75rem; margin-top: var(--space-4); font-weight: 600; }
+  .avatar { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; background: var(--fistik); }
+  .prose { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .updated, .disclaimer { max-width: 40rem; margin-top: var(--space-4); font-size: var(--step--1); color: var(--zeytin-60); }
+  .disclaimer { padding: var(--space-2) var(--space-3); border-left: 3px solid var(--ayva); background: var(--kaymak); }
+  .post { padding-bottom: var(--space-6); }
+  .more { background: var(--kaymak); border-top: 1px solid var(--line); }
+  .more h2 { font-size: var(--step-4); margin-bottom: var(--space-3); }
+  .rows { border-top: 1px solid var(--line); max-width: 56rem; }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (bar && !CSS.supports('animation-timeline: scroll()') && !reduce) {
+    let ticking = false;
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      ticking = false;
+    };
+    addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } }, { passive: true });
+    update();
+  }
+</script>
