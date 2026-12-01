@@ -35,8 +35,10 @@ Both end with the same domain steps (Part 3).
 
 4. Go to <https://app.netlify.com/signup> and sign up **with GitHub**.
 5. Click **Add new site → Import an existing project → GitHub**, allow access, and pick `doga-uzun-website`.
-6. Netlify reads the settings from `netlify.toml` (build command `npm run build`, publish directory
-   `dist`). Don't change anything; click **Deploy**.
+6. **Important:** the repository's top folder is `Claude Code`, and the site lives in the
+   `doga-uzun-website` subfolder. In the build settings, set **Base directory** to
+   **`doga-uzun-website`**. Netlify then reads the rest from `netlify.toml` (build command
+   `npm run build`, publish directory `dist`). Leave everything else as it is and click **Deploy**.
 7. Wait 1–2 minutes. When the deploy says **Published**, open the link (something like
    `random-name-123.netlify.app`) and look around.
 8. Give it a tidier address: **Site configuration → Change site name** → e.g. `dogauzun`
