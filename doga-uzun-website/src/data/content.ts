@@ -211,8 +211,8 @@ export const faq = [
   {
     q: { tr: 'Ücretler ve paketler hakkında nasıl bilgi alabilirim?', en: 'How can I find out about fees and packages?' },
     a: {
-      tr: 'İletişim formunu doldurduğunuzda ya da WhatsApp’tan yazdığınızda, hedeflerinize uygun paket seçeneklerini ve ücretleri size iletiyorum.',
-      en: 'Fill in the contact form or message me on WhatsApp, and I’ll share the package options and fees that suit your goals.',
+      tr: 'İletişim formunu doldurduğunuzda ya da Instagram’dan mesaj attığınızda, hedeflerinize uygun paket seçeneklerini ve ücretleri size iletiyorum.',
+      en: 'Fill in the contact form or send me a message on Instagram, and I’ll share the package options and fees that suit your goals.',
     },
   },
 ];

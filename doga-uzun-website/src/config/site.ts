@@ -13,8 +13,11 @@ export const site = {
   instagram: 'dytdogauzun',
 
   // TODO(Doğa): fill in before launch.
-  phone: '0507 119 91 91', // Display format; the tel: link adds +90 automatically
-  whatsapp: '905071199191', // Digits only with country code
+  // Hidden for now at the owner's request. To show again, restore the values:
+  //   phone: '0507 119 91 91'   (display format; tel: links add +90 automatically)
+  //   whatsapp: '905071199191'  (digits with country code; turns quick-message buttons into WhatsApp)
+  phone: '',
+  whatsapp: '',
   clinic: {
     name: '', // e.g. 'Doğa Uzun Beslenme Danışmanlığı'
     street: 'Beştepe Mah. Meriç Sk. Milaslı 2000 Plaza, A Blok, Kat 5, No: 17',

@@ -7,7 +7,7 @@
 import Icon from './Icon.astro';
 import { services } from '../data/content';
 import { bookCta } from '../lib/cta';
-import { whatsappLink } from '../config/site';
+import { quickMessage } from '../lib/cta';
 import { path, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -105,7 +105,7 @@ const data = {
   servicesHref: path('services', lang),
   book: bookCta(lang),
 };
-const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const dm = quickMessage(lang);
 const steps = [
   { name: 'konu', legend: copy.q1, options: copy.goals },
   { name: 'nerede', legend: copy.q2, options: copy.wheres },
@@ -149,7 +149,7 @@ const steps = [
           <ul class="r-notes" data-r-notes></ul>
           <div class="r-actions">
             <a class="btn" href={data.book.href} data-r-book>{data.book.label}</a>
-            {wa && <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" />{lang === 'tr' ? 'WhatsApp’tan yaz' : 'Message on WhatsApp'}</a>}
+            <a class="btn btn--ghost" href={dm.href} target="_blank" rel="noopener"><Icon name={dm.icon} />{dm.label}</a>
             <a class="text-link" href={data.servicesHref} data-r-details>{copy.details}</a>
             <a class="text-link" href="#prep-title">{copy.prep}</a>
           </div>
@@ -251,8 +251,7 @@ const steps = [
   document.querySelectorAll<HTMLElement>('[data-guide]').forEach((root) => {
     const data = JSON.parse(root.dataset.json!);
     const form = root.querySelector<HTMLFormElement>('[data-form]')!;
-    const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
-const steps = [...root.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const steps = [...root.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
     const result = root.querySelector<HTMLElement>('[data-result]')!;
     const bar = root.querySelector<HTMLElement>('[data-bar]')!;
     const progress = root.querySelector<HTMLElement>('[data-progress]')!;

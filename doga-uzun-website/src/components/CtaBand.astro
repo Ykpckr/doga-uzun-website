@@ -1,14 +1,12 @@
 ---
 import Art from './Art.astro';
 import Icon from './Icon.astro';
-import { site, whatsappLink } from '../config/site';
-import { useT, type Lang } from '../i18n/ui';
-import { bookCta } from '../lib/cta';
+import type { Lang } from '../i18n/ui';
+import { bookCta, quickMessage } from '../lib/cta';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = useT(lang);
-const wa = whatsappLink(lang === 'tr' ? 'Merhaba, ön görüşme hakkında bilgi almak istiyorum.' : 'Hello, I’d like to know more about a first call.');
+const dm = quickMessage(lang);
 const copy = {
   tr: { title: 'İlk adım, birbirimizi tanıdığımız kısa bir ön görüşme.', body: 'Hedeflerinizi konuşalım, size uygun yolu birlikte seçelim. Ankara’daki kliniğimde ya da görüntülü olarak.' },
   en: { title: 'The first step is a short call to get to know each other.', body: 'Let’s talk about your goals and choose the right path together, at my clinic in Ankara or by video.' },
@@ -21,11 +19,7 @@ const copy = {
       <p>{copy.body}</p>
       <div class="actions">
         <a class="btn btn--light" href={bookCta(lang).href}>{bookCta(lang).label}</a>
-        {wa ? (
-          <a class="alt" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />{t('cta.whatsapp')}</a>
-        ) : (
-          <a class="alt" href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener"><Icon name="instagram" size={20} />@{site.instagram}</a>
-        )}
+        <a class="alt" href={dm.href} target="_blank" rel="noopener"><Icon name={dm.icon} size={20} />{dm.label}</a>
       </div>
     </div>
     <Art name="pomegranate" class="cta-art" strokeWidth={1.4} />
