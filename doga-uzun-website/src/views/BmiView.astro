@@ -12,11 +12,12 @@ const copy = {
     meta: 'BKİ hesaplama',
     lead: 'Boyunuzu ve kilonuzu girin; BKİ’nizi ve boyunuza göre sağlıklı kilo aralığını hemen görün. Bilgileriniz hiçbir yere gönderilmez.',
     description: 'Beden kitle indeksinizi (BKİ) hesaplayın ve boyunuza göre sağlıklı kilo aralığınızı öğrenin. Diyetisyen Doğa Uzun’dan ücretsiz BKİ hesaplama aracı.',
+    gender: 'Cinsiyet', female: 'Kadın', male: 'Erkek', errGender: 'Cinsiyetinizi seçin.',
     height: 'Boy', heightUnit: 'cm', weight: 'Kilo', weightUnit: 'kg', age: 'Yaş', optional: 'isteğe bağlı',
     calc: 'Hesapla',
     yourBmi: 'BKİ’niz',
     range: 'Boyunuz için sağlıklı kilo aralığı',
-    talk: 'Sonucu Doğa ile konuş',
+    talk: 'Ücretsiz bilgilendirme al',
     placeholder: 'Sonucunuz burada görünecek.',
     errHeight: 'Boyunuzu 120 ile 230 cm arasında girin.',
     errWeight: 'Kilonuzu 30 ile 300 kg arasında girin.',
@@ -41,11 +42,12 @@ const copy = {
     meta: 'BMI calculator',
     lead: 'Enter your height and weight to see your BMI and the healthy weight range for your height. Nothing you enter is sent anywhere.',
     description: 'Calculate your body mass index (BMI) and find the healthy weight range for your height. A free BMI calculator from dietitian Doğa Uzun.',
+    gender: 'Sex', female: 'Female', male: 'Male', errGender: 'Choose your sex.',
     height: 'Height', heightUnit: 'cm', weight: 'Weight', weightUnit: 'kg', age: 'Age', optional: 'optional',
     calc: 'Calculate',
     yourBmi: 'Your BMI',
     range: 'Healthy weight range for your height',
-    talk: 'Talk this through with Doğa',
+    talk: 'Get free information',
     placeholder: 'Your result will appear here.',
     errHeight: 'Enter a height between 120 and 230 cm.',
     errWeight: 'Enter a weight between 30 and 300 kg.',
@@ -74,6 +76,14 @@ const contactHref = path('contact', lang);
   <section class="tool-section">
     <div class="wrap tool" data-bmi data-lang={lang} data-cats={JSON.stringify(copy.cats.map((c) => ({ ...c, max: c.max === Infinity ? 999 : c.max })))} data-contact={contactHref}>
       <form class="form" novalidate data-form>
+        <fieldset class="field" aria-describedby="bmi-gender-err">
+          <legend>{copy.gender}</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="gender" value="kadin" required /><span>{copy.female}</span></label>
+            <label class="option"><input type="radio" name="gender" value="erkek" /><span>{copy.male}</span></label>
+          </div>
+          <p class="err" id="bmi-gender-err" data-err-for="gender" hidden>{copy.errGender}</p>
+        </fieldset>
         <div class="field">
           <label for="bmi-height">{copy.height} <span class="unit">({copy.heightUnit})</span></label>
           <input id="bmi-height" name="height" type="number" inputmode="decimal" min="120" max="230" step="0.5" required autocomplete="off" aria-describedby="bmi-height-err" />
@@ -140,7 +150,22 @@ const contactHref = path('contact', lang);
     background: var(--kaymak);
     border: 1px solid var(--line);
   }
-  .field { display: grid; gap: 0.4rem; }
+  .field { display: grid; gap: 0.4rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 0.4rem; }
+  .options { display: flex; gap: 0.5rem; }
+  .option { position: relative; flex: 1; }
+  .option input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .option span {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 3.25rem; padding: 0.6rem 1rem;
+    border-radius: var(--radius-m); border: 1.5px solid var(--zeytin-60); background: #fff;
+    font-weight: 600;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .option:hover span { border-color: var(--zeytin); }
+  .option input:checked + span { background: var(--zeytin); border-color: var(--zeytin); color: var(--ayran); }
+  .option input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  fieldset[aria-invalid="true"] .option span { border-color: var(--sumak); }
   label { font-weight: 600; }
   .unit { font-weight: 400; color: var(--zeytin-60); }
   input {
@@ -241,11 +266,24 @@ const contactHref = path('contact', lang);
       return ok;
     };
 
+    const genderInputs = [...form.querySelectorAll<HTMLInputElement>('input[name="gender"]')];
+    const genderSet = form.querySelector<HTMLFieldSetElement>('fieldset')!;
+    const gender = () => genderInputs.find((i) => i.checked)?.value || '';
+    const checkGender = (show: boolean) => {
+      const ok = !!gender();
+      if (show) {
+        genderSet.setAttribute('aria-invalid', String(!ok));
+        root.querySelector<HTMLElement>('[data-err-for="gender"]')!.hidden = ok;
+      }
+      return ok;
+    };
+
     const compute = (showErrors: boolean) => {
+      const okG = checkGender(showErrors);
       const okH = check('height', showErrors);
       const okW = check('weight', showErrors);
       const okA = check('age', showErrors);
-      if (!(okH && okW && okA)) return false;
+      if (!(okG && okH && okW && okA)) return false;
       const h = num(fields.height) / 100;
       const w = num(fields.weight);
       const bmi = w / (h * h);
@@ -263,7 +301,10 @@ const contactHref = path('contact', lang);
       const pct = Math.min(1, Math.max(0, (bmi - 15) / 25));
       $('[data-marker]').style.setProperty('--x', `${pct * scale.clientWidth}px`);
       const talk = root.querySelector<HTMLAnchorElement>('[data-talk]')!;
-      talk.href = `${root.dataset.contact}?bki=${bmi.toFixed(1)}`;
+      // Carry the full measurement set to the contact form.
+      const params = new URLSearchParams({ bki: bmi.toFixed(1), boy: String(num(fields.height)), kilo: String(num(fields.weight)), cinsiyet: gender() });
+      if (age) params.set('yas', String(age));
+      talk.href = `${root.dataset.contact}?${params}`;
       return true;
     };
 
@@ -271,6 +312,7 @@ const contactHref = path('contact', lang);
       e.preventDefault();
       started = true;
       if (!compute(true)) {
+        if (!gender()) { genderInputs[0].focus(); return; }
         const first = Object.values(fields).find((el) => el.getAttribute('aria-invalid') === 'true');
         first?.focus();
       }
@@ -280,6 +322,7 @@ const contactHref = path('contact', lang);
       el.addEventListener('input', () => { if (started) compute(false); });
       el.addEventListener('blur', () => { if (el.value) check(name as keyof typeof fields, true); });
     });
+    genderInputs.forEach((i) => i.addEventListener('change', () => { checkGender(started); if (started) compute(false); }));
     window.addEventListener('resize', () => { if (started) compute(false); });
   }
 </script>

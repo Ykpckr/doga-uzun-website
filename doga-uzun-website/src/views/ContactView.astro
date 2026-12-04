@@ -53,7 +53,6 @@ const copy = {
     directTitle: 'Doğrudan ulaşın',
     hours: 'Çalışma saatleri',
     directions: 'Yol tarifi al',
-    bmiNote: (v: string) => `BKİ hesaplama sonucum: ${v}`,
     subject: 'Ön görüşme talebi',
   },
   en: {
@@ -89,7 +88,6 @@ const copy = {
     directTitle: 'Reach me directly',
     hours: 'Opening hours',
     directions: 'Get directions',
-    bmiNote: (v: string) => `My BMI result: ${v}`,
     subject: 'First call request',
   },
 }[lang];
@@ -110,7 +108,6 @@ const messages = {
         data-email={site.email}
         data-subject={copy.subject}
         data-messages={JSON.stringify(messages)}
-        data-bmi-template={copy.bmiNote('{v}')}
       >
         <h2>{copy.formTitle}</h2>
 
@@ -441,9 +438,36 @@ const messages = {
     const docLang = document.documentElement.lang === 'en' ? 'en' : 'tr';
     if (tahlil && tahlilText[docLang][tahlil]) el('message').value = tahlilText[docLang][tahlil];
 
+    // From the BMI calculator: BMI plus height, weight, sex (and age when given), validated before use.
     const bki = params.get('bki');
     if (bki && /^\d{1,2}(\.\d)?$/.test(bki)) {
-      el('message').value = root.dataset.bmiTemplate!.replace('{v}', bki.replace('.', document.documentElement.lang === 'tr' ? ',' : '.'));
+      const dec = (v: string) => (docLang === 'tr' ? v.replace('.', ',') : v);
+      const numIn = (key: string, min: number, max: number) => {
+        const raw = params.get(key);
+        const n = raw ? Number(raw) : NaN;
+        return Number.isFinite(n) && n >= min && n <= max ? raw! : '';
+      };
+      const boy = numIn('boy', 120, 230);
+      const kilo = numIn('kilo', 30, 300);
+      const yas = numIn('yas', 2, 120);
+      const sexLabels: Record<string, Record<string, string>> = {
+        tr: { kadin: 'Kadın', erkek: 'Erkek' },
+        en: { kadin: 'Female', erkek: 'Male' },
+      };
+      const cinsiyet = sexLabels[docLang][params.get('cinsiyet') || ''] || '';
+      const L = docLang === 'tr'
+        ? { head: 'BKİ hesaplama sonuçlarım:', bmi: 'BKİ', h: 'Boy', w: 'Kilo', s: 'Cinsiyet', a: 'Yaş' }
+        : { head: 'My BMI calculator results:', bmi: 'BMI', h: 'Height', w: 'Weight', s: 'Sex', a: 'Age' };
+      const lines = [
+        L.head,
+        `${L.bmi}: ${dec(bki)}`,
+        boy && `${L.h}: ${dec(boy)} cm`,
+        kilo && `${L.w}: ${dec(kilo)} kg`,
+        cinsiyet && `${L.s}: ${cinsiyet}`,
+        yas && `${L.a}: ${yas}`,
+      ].filter(Boolean);
+      el('message').value = lines.join('\n');
+      if (yas && !el('age').value) el('age').value = yas;
     }
 
     const rules: Record<string, () => boolean> = {
